@@ -1,0 +1,6 @@
+{
+  "name": "EzTrader",
+  "description": "EzTrader: a trading journal with risk calculator, account rules tracking and performance analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
