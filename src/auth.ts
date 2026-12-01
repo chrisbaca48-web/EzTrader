@@ -1,6 +1,8 @@
 import {
   auth,
+  GoogleAuthProvider,
   signInWithEmailAndPassword,
+  signInWithPopup,
   createUserWithEmailAndPassword,
   sendEmailVerification,
   signOut,
@@ -45,6 +47,9 @@ let pendingVerificationEmail = '';
 
 const LOGOUT_ICON =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>';
+
+const GOOGLE_ICON =
+  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.05 21.22 7.21 24 12 24z"/><path fill="#FBBC05" d="M5.02 14.03c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.17H1.01C.37 7.45 0 8.88 0 10.36s.37 2.91 1.01 4.19l4.01-3.14z" transform="translate(0 1.31)"/><path fill="#EA4335" d="M12 4.75c1.79 0 3.4.62 4.67 1.83l3.5-3.5C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.78 1.01 6.83l4.01 3.14C6 6.94 8.75 4.75 12 4.75z"/></svg>';
 
 function ensureAuthStyles(): void {
   if (document.getElementById('ez-auth-css')) return;
@@ -178,6 +183,43 @@ function ensureAuthStyles(): void {
       border-radius: 12px;
       font-size: 15px;
       font-weight: 700;
+    }
+    .ez-auth-or {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .ez-auth-or::before,
+    .ez-auth-or::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+    #ez-auth-google {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 11px 16px;
+      min-height: 44px;
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      font-size: 14.5px;
+      font-weight: 600;
+      box-shadow: none !important;
+    }
+    #ez-auth-google:hover:not(:disabled) {
+      border-color: color-mix(in srgb, var(--primary) 50%, var(--line));
+      background: color-mix(in srgb, var(--text) 5%, var(--bg));
     }
     .ez-auth-foot {
       margin-top: 16px;
@@ -362,6 +404,21 @@ function buildAuthModal(): HTMLElement {
 
   form.append(emailField, passField, errBox, submitBtn);
 
+  const orDivider = document.createElement('div');
+  orDivider.className = 'ez-auth-or';
+  orDivider.textContent = 'or';
+
+  const googleBtn = document.createElement('button');
+  googleBtn.type = 'button';
+  googleBtn.id = 'ez-auth-google';
+  const googleIconWrap = document.createElement('span');
+  googleIconWrap.style.display = 'inline-flex';
+  googleIconWrap.innerHTML = GOOGLE_ICON;
+  const googleLabel = document.createElement('span');
+  googleLabel.id = 'ez-auth-google-label';
+  googleLabel.textContent = 'Continue with Google';
+  googleBtn.append(googleIconWrap, googleLabel);
+
   const foot = document.createElement('div');
   foot.className = 'ez-auth-foot';
 
@@ -381,7 +438,7 @@ function buildAuthModal(): HTMLElement {
   backBtn.textContent = '← Back to welcome';
 
   foot.append(switchRow, backBtn);
-  mainPanel.append(tabs, title, subtitle, form, foot);
+  mainPanel.append(tabs, title, subtitle, form, orDivider, googleBtn, foot);
 
   const verifyPanel = document.createElement('div');
   verifyPanel.id = 'ez-auth-verify-panel';
@@ -449,6 +506,62 @@ function buildAuthModal(): HTMLElement {
 
   emailInput.addEventListener('input', () => clearError());
   passInput.addEventListener('input', () => clearError());
+
+  googleBtn.addEventListener('click', async () => {
+    if (isSubmitting) return;
+
+    setSubmitting(true, 'google');
+    isAuthFlowRunning = true;
+    clearError();
+
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const cred = await signInWithPopup(auth, provider);
+      const signedInUser = auth.currentUser || cred.user;
+
+      if (!signedInUser.emailVerified) {
+        const userEmail = signedInUser.email || '';
+        await signOut(auth).catch(() => undefined);
+        currentUser = null;
+        window.__ezAuthUser = null;
+        syncLogoutButton();
+        isAuthFlowRunning = false;
+        showVerificationScreen(userEmail);
+        return;
+      }
+
+      currentUser = signedInUser;
+      window.__ezAuthUser = signedInUser;
+      passInput.value = '';
+      isAuthFlowRunning = false;
+      onAuthSuccess();
+    } catch (error) {
+      isAuthFlowRunning = false;
+      const code = (error as AuthError)?.code || '';
+      if (
+        code === 'auth/popup-closed-by-user' ||
+        code === 'auth/cancelled-popup-request'
+      ) {
+        clearError();
+      } else if (code === 'auth/popup-blocked') {
+        showError('Pop-up was blocked by your browser. Please allow pop-ups and try again.');
+      } else if (code === 'auth/account-exists-with-different-credential') {
+        showError('An account already exists with this email using a different sign-in method.');
+      } else if (code === 'auth/operation-not-allowed') {
+        showError('Google sign-in is not enabled in Firebase Authentication.');
+      } else if (code === 'auth/unauthorized-domain') {
+        showError('This domain is not authorized in Firebase Authentication.');
+      } else if (code === 'auth/network-request-failed') {
+        showError('Network error. Please check your connection.');
+      } else {
+        showError('Could not sign in with Google. Please try again.');
+      }
+    } finally {
+      isAuthFlowRunning = false;
+      setSubmitting(false);
+    }
+  });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -553,15 +666,27 @@ function buildAuthModal(): HTMLElement {
   return overlay;
 }
 
-function setSubmitting(loading: boolean): void {
+function setSubmitting(loading: boolean, source: 'email' | 'google' = 'email'): void {
   isSubmitting = loading;
   const btn = document.getElementById('ez-auth-submit') as HTMLButtonElement | null;
-  if (!btn) return;
-  btn.disabled = loading;
-  if (loading) {
-    btn.textContent = currentMode === 'signin' ? 'Signing in…' : 'Creating account…';
-  } else {
-    btn.textContent = currentMode === 'signin' ? 'Sign in' : 'Create account';
+  const googleBtn = document.getElementById('ez-auth-google') as HTMLButtonElement | null;
+  const googleLabel = document.getElementById('ez-auth-google-label');
+
+  if (btn) {
+    btn.disabled = loading;
+    if (loading && source === 'email') {
+      btn.textContent = currentMode === 'signin' ? 'Signing in…' : 'Creating account…';
+    } else {
+      btn.textContent = currentMode === 'signin' ? 'Sign in' : 'Create account';
+    }
+  }
+
+  if (googleBtn) {
+    googleBtn.disabled = loading;
+  }
+  if (googleLabel) {
+    googleLabel.textContent =
+      loading && source === 'google' ? 'Continuing with Google…' : 'Continue with Google';
   }
 }
 

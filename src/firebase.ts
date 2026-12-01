@@ -1,7 +1,9 @@
 import { initializeApp } from 'firebase/app';
 import {
   getAuth,
+  GoogleAuthProvider,
   signInWithEmailAndPassword,
+  signInWithPopup,
   createUserWithEmailAndPassword,
   sendEmailVerification,
   signOut,
@@ -23,7 +25,9 @@ export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 
 export {
+  GoogleAuthProvider,
   signInWithEmailAndPassword,
+  signInWithPopup,
   createUserWithEmailAndPassword,
   sendEmailVerification,
   signOut,
