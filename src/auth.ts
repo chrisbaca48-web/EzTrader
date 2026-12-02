@@ -63,13 +63,14 @@ function ensureAuthStyles(): void {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 24px 20px;
       overflow-y: auto;
+      font-family: 'Plus Jakarta Sans', 'DM Sans', system-ui, -apple-system, sans-serif;
       background:
-        radial-gradient(720px 440px at 88% 0%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 70%),
-        radial-gradient(600px 400px at 10% 100%, color-mix(in srgb, var(--win) 10%, transparent), transparent 70%),
+        radial-gradient(880px 440px at 50% -8%, color-mix(in srgb, var(--primary) 13%, transparent), transparent 70%),
         var(--bg);
       color: var(--text);
+      -webkit-font-smoothing: antialiased;
     }
     #ez-auth[hidden] {
       display: none !important;
@@ -88,7 +89,7 @@ function ensureAuthStyles(): void {
     }
     .ez-auth-wrap {
       width: 100%;
-      max-width: 400px;
+      max-width: 416px;
       margin: auto;
     }
     .ez-auth-brand {
@@ -96,103 +97,122 @@ function ensureAuthStyles(): void {
       align-items: center;
       justify-content: center;
       gap: 10px;
-      font: 700 20px 'Space Grotesk', system-ui, -apple-system, sans-serif;
-      letter-spacing: -0.02em;
-      margin-bottom: 18px;
+      font: 700 20px/1.2 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      letter-spacing: -0.025em;
+      margin-bottom: 22px;
     }
     .ez-auth-card {
       background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: 0 24px 60px -24px #000a;
+      border: 1px solid color-mix(in srgb, var(--text) 11%, var(--bg));
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow:
+        inset 0 1px 0 color-mix(in srgb, #fff 5%, transparent),
+        0 24px 64px -20px color-mix(in srgb, #000 55%, transparent);
     }
     .ez-auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 4px;
       padding: 4px;
-      border-radius: 12px;
-      background: var(--bg);
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--bg) 82%, var(--card));
       border: 1px solid var(--line);
-      margin-bottom: 18px;
+      margin-bottom: 22px;
     }
     .ez-auth-tabs button {
       background: transparent;
       color: var(--muted);
       border: 0;
-      border-radius: 9px;
-      padding: 9px 12px;
-      min-height: 0;
+      border-radius: 7px;
+      padding: 8px 12px;
+      min-height: 36px;
       font-weight: 600;
-      font-size: 14px;
+      font-size: 13.5px;
+      letter-spacing: -0.005em;
       box-shadow: none !important;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .ez-auth-tabs button:hover:not(.on) {
+      color: var(--text);
+      filter: none;
     }
     .ez-auth-tabs button.on {
       background: var(--primary);
       color: var(--onp, #fff);
     }
     .ez-auth-card h2 {
-      margin: 0 0 4px;
-      font-size: 21px;
-      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
     }
     .ez-auth-sub {
-      margin: 0 0 18px;
+      margin: 0 0 22px;
       color: var(--muted);
       font-size: 13.5px;
+      line-height: 1.5;
     }
     .ez-auth-field {
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
     .ez-auth-field label {
       display: block;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: color-mix(in srgb, var(--text) 78%, var(--bg));
       margin-bottom: 6px;
     }
     .ez-auth-field input {
       width: 100%;
       min-height: 44px;
-      padding: 10px 12px;
+      padding: 10px 14px;
       border-radius: 10px;
       border: 1px solid var(--line);
-      background: var(--bg);
+      background: color-mix(in srgb, var(--bg) 85%, var(--card));
       color: var(--text);
       font: inherit;
-      font-size: 15px;
+      font-size: 14.5px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .ez-auth-field input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
     }
     .ez-auth-err {
-      margin: 0 0 14px;
-      padding: 10px 12px;
+      margin: 0 0 16px;
+      padding: 11px 14px;
       border-radius: 10px;
       font-size: 13px;
-      line-height: 1.4;
+      line-height: 1.45;
       color: var(--loss);
-      background: color-mix(in srgb, var(--loss) 12%, var(--card));
-      border: 1px solid color-mix(in srgb, var(--loss) 45%, var(--line));
+      background: color-mix(in srgb, var(--loss) 10%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--loss) 35%, var(--line));
     }
     .ez-auth-err[hidden] {
       display: none !important;
     }
     #ez-auth-submit {
       width: 100%;
-      padding: 12px 16px;
+      padding: 11px 16px;
       min-height: 44px;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 700;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.005em;
     }
     .ez-auth-or {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin: 14px 0;
+      gap: 12px;
+      margin: 18px 0;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11.5px;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
     }
     .ez-auth-or::before,
     .ez-auth-or::after {
@@ -207,23 +227,25 @@ function ensureAuthStyles(): void {
       align-items: center;
       justify-content: center;
       gap: 10px;
-      padding: 11px 16px;
+      padding: 10px 16px;
       min-height: 44px;
-      border-radius: 12px;
-      background: var(--bg);
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--bg) 70%, var(--card));
       color: var(--text);
       border: 1px solid var(--line);
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 600;
       box-shadow: none !important;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
     #ez-auth-google:hover:not(:disabled) {
-      border-color: color-mix(in srgb, var(--primary) 50%, var(--line));
-      background: color-mix(in srgb, var(--text) 5%, var(--bg));
+      border-color: color-mix(in srgb, var(--text) 28%, var(--line));
+      background: color-mix(in srgb, var(--text) 6%, var(--card));
+      filter: none;
     }
     .ez-auth-foot {
-      margin-top: 16px;
-      padding-top: 14px;
+      margin-top: 20px;
+      padding-top: 16px;
       border-top: 1px solid var(--line);
       display: flex;
       flex-direction: column;
@@ -243,6 +265,10 @@ function ensureAuthStyles(): void {
       font-size: 13px;
       cursor: pointer;
     }
+    .ez-auth-link:hover {
+      text-decoration: underline;
+      filter: none !important;
+    }
     .ez-auth-link-muted {
       color: var(--muted);
       font-weight: 500;
@@ -258,48 +284,62 @@ function ensureAuthStyles(): void {
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      background: color-mix(in srgb, var(--primary) 16%, var(--bg));
-      border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--line));
+      background: color-mix(in srgb, var(--primary) 13%, var(--bg));
+      border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--line));
       color: var(--primary);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
     .ez-verify-badge svg {
       width: 22px;
       height: 22px;
     }
     .ez-verify-msg {
-      margin: 8px 0 20px;
+      margin: 8px 0 22px;
       color: var(--muted);
       font-size: 14px;
-      line-height: 1.55;
+      line-height: 1.6;
       overflow-wrap: anywhere;
     }
     #ez-verify-login {
       width: 100%;
-      padding: 12px 16px;
+      padding: 11px 16px;
       min-height: 44px;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 700;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 600;
     }
     .ez-nav-logout-sep {
-      border-top: 1px solid var(--line);
-      margin: 10px 0 8px;
+      height: 1px;
+      background: var(--line);
+      margin: 8px 8px 6px;
     }
-    #ez-logout {
+    #ez-logout,
+    #ez-signin-nav {
       color: var(--muted);
     }
     #ez-logout:hover {
       color: var(--loss);
+      background: color-mix(in srgb, var(--loss) 9%, transparent);
     }
-    body.nc #ez-logout {
+    #ez-signin-nav:hover {
+      color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 10%, transparent);
+    }
+    body.nc #ez-logout,
+    body.nc #ez-signin-nav {
       font-size: 0;
       gap: 0;
       justify-content: center;
-      padding: 10px 0;
+      padding: 8px 0;
     }
-    body.nc #ez-logout > span:not(.ic) {
+    body.nc #ez-logout > span:not(.ic),
+    body.nc #ez-signin-nav > span:not(.ic) {
       display: none;
+    }
+    @media (max-width: 480px) {
+      .ez-auth-card {
+        padding: 22px 20px;
+      }
     }
   `;
   document.head.appendChild(style);
@@ -833,44 +873,93 @@ function onAuthSuccess(): void {
   syncLogoutButton();
 }
 
+let isSyncingNav = false;
+
 function syncLogoutButton(): void {
   const nav = document.getElementById('nav');
-  if (!nav) return;
+  if (!nav || isSyncingNav) return;
 
+  const activeUser = currentUser || auth.currentUser;
   const existingSep = nav.querySelector('.ez-nav-logout-sep');
-  const existingBtn = document.getElementById('ez-logout');
+  const existingLogout = document.getElementById('ez-logout');
+  const existingSignin = document.getElementById('ez-signin-nav');
 
-  if (!currentUser) {
-    existingSep?.remove();
-    existingBtn?.remove();
+  if (!activeUser) {
+    if (existingSignin && nav.lastElementChild === existingSignin && existingSep) {
+      return;
+    }
+    isSyncingNav = true;
+    try {
+      existingSep?.remove();
+      existingLogout?.remove();
+      existingSignin?.remove();
+
+      const sep = document.createElement('div');
+      sep.className = 'ez-nav-logout-sep';
+
+      const signinLink = document.createElement('a');
+      signinLink.id = 'ez-signin-nav';
+      signinLink.setAttribute('role', 'button');
+      signinLink.setAttribute('tabindex', '0');
+      signinLink.setAttribute('aria-label', 'Sign in');
+      signinLink.title = 'Sign in';
+
+      const ic = document.createElement('span');
+      ic.className = 'ic';
+      ic.innerHTML = LOGOUT_ICON;
+
+      const label = document.createElement('span');
+      label.textContent = 'Sign in';
+
+      signinLink.append(ic, label);
+      signinLink.addEventListener('click', () => {
+        window.toggleNav?.(false);
+        openAuth('signin');
+      });
+
+      nav.append(sep, signinLink);
+    } finally {
+      isSyncingNav = false;
+    }
     return;
   }
 
-  if (existingBtn) return;
+  if (existingLogout && nav.lastElementChild === existingLogout && existingSep) {
+    return;
+  }
 
-  const sep = document.createElement('div');
-  sep.className = 'ez-nav-logout-sep';
+  isSyncingNav = true;
+  try {
+    existingSep?.remove();
+    existingSignin?.remove();
+    existingLogout?.remove();
 
-  const logoutLink = document.createElement('a');
-  logoutLink.id = 'ez-logout';
-  logoutLink.setAttribute('role', 'button');
-  logoutLink.setAttribute('tabindex', '0');
-  logoutLink.setAttribute('aria-label', 'Log out');
-  logoutLink.title = 'Log out';
+    const sep = document.createElement('div');
+    sep.className = 'ez-nav-logout-sep';
 
-  const ic = document.createElement('span');
-  ic.className = 'ic';
-  ic.innerHTML = LOGOUT_ICON;
+    const logoutLink = document.createElement('a');
+    logoutLink.id = 'ez-logout';
+    logoutLink.setAttribute('role', 'button');
+    logoutLink.setAttribute('tabindex', '0');
+    logoutLink.setAttribute('aria-label', 'Log out');
+    logoutLink.title = 'Log out';
 
-  const label = document.createElement('span');
-  label.textContent = 'Log out';
+    const ic = document.createElement('span');
+    ic.className = 'ic';
+    ic.innerHTML = LOGOUT_ICON;
 
-  logoutLink.append(ic, label);
-  logoutLink.addEventListener('click', () => {
-    void logout();
-  });
+    const label = document.createElement('span');
+    label.textContent = 'Log out';
 
-  nav.append(sep, logoutLink);
+    logoutLink.append(ic, label);
+    logoutLink.addEventListener('click', () => {
+      void logout();
+    });
+
+    nav.append(sep, logoutLink);
+  } finally {
+    isSyncingNav = false;
+  }
 }
 
 async function logout(): Promise<void> {
@@ -880,14 +969,15 @@ async function logout(): Promise<void> {
   await signOut(auth);
   currentUser = null;
   window.__ezAuthUser = null;
-  try {
-    localStorage.setItem('ez_entered', '1');
-  } catch {
-    // ignore storage errors
-  }
-  window.ezLanding?.close();
+  closeAuth();
   syncLogoutButton();
-  openAuth('signin');
+  if (window.ezLanding?.open) {
+    window.ezLanding.open();
+  } else if (window.showLanding) {
+    window.showLanding();
+  } else {
+    openAuth('signin');
+  }
 }
 
 function installRenderHook(): void {
@@ -897,6 +987,12 @@ function installRenderHook(): void {
       prevRender();
       syncLogoutButton();
     };
+  }
+  const nav = document.getElementById('nav');
+  if (nav) {
+    new MutationObserver(() => {
+      syncLogoutButton();
+    }).observe(nav, { childList: true });
   }
   syncLogoutButton();
 }
@@ -959,14 +1055,11 @@ export function initFirebaseAuth(): void {
     syncLogoutButton();
 
     if (user) {
-      const lpEl = document.getElementById('lp');
-      const authOpen =
-        document.body.classList.contains('auth-open') ||
-        (lpEl !== null && !lpEl.hidden);
-      closeAuth();
-      window.ezLanding?.close();
-      exitDemoIfActive();
-      if (authOpen || firstCheck) {
+      const authOpen = document.body.classList.contains('auth-open');
+      if (authOpen || !firstCheck) {
+        closeAuth();
+        window.ezLanding?.close();
+        exitDemoIfActive();
         window.go?.('dash');
       }
     }
