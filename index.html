@@ -4035,7 +4035,7 @@ body.ez-new .wl .ezh div{border-radius:14px!important}
 body.ez-new .wl .ezh div:before{border-radius:8px!important}
 </style>
 <script type="module">
-import { initializeApp } from 'firebase/app';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {
   getAuth,
   GoogleAuthProvider,
@@ -4048,7 +4048,7 @@ import {
   setPersistence,
   browserLocalPersistence,
   inMemoryPersistence,
-} from 'firebase/auth';
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {
   getFirestore,
   collection,
@@ -4065,8 +4065,17 @@ import {
   limit,
   writeBatch,
   serverTimestamp,
-} from 'firebase/firestore';
-import firebaseConfig from './firebase-applet-config.json';
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  projectId: 'basic-tempest-j4mm2',
+  appId: '1:642649494803:web:9b3d29665643ff05dff6e6',
+  apiKey: 'AIzaSyBcTgfGgxa0TVKI8cd5ZgLQsJt9oS8JyWA',
+  authDomain: 'basic-tempest-j4mm2.firebaseapp.com',
+  firestoreDatabaseId: 'ai-studio-eztrader-e378044a-7a0a-459a-bf75-c0403a3a40bd',
+  storageBucket: 'basic-tempest-j4mm2.firebasestorage.app',
+  messagingSenderId: '642649494803',
+};
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
@@ -4946,7 +4955,8 @@ function buildAuthModal() {
       } else if (code === 'auth/operation-not-allowed') {
         showError('Google sign-in is not enabled in Firebase Authentication.');
       } else if (code === 'auth/unauthorized-domain') {
-        showError('This domain is not authorized in Firebase Authentication.');
+        const host = window.location.hostname || 'this domain';
+        showError(`This domain (${host}) is not authorized yet in Firebase Authentication → Settings → Authorized domains.`);
       } else if (code === 'auth/network-request-failed') {
         showError('Network error. Please check your connection.');
       } else {
