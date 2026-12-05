@@ -1,0 +1,207 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTrade(data, userId, tradeId) {
+      return data.keys().hasAll([
+          'uid', 'id', 'dt', 'pair', 'dir', 'entry', 'sl', 'tp', 'exit', 'lot',
+          'res', 'why', 'learn', 'setup', 'post', 'emo', 'grade', 'rate',
+          'pnl', 'rr', 'r', 'risk', 'acct', 'strat', 'stratName', 'plan', 'imgs',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'id', 'dt', 'pair', 'dir', 'entry', 'sl', 'tp', 'exit', 'lot',
+          'res', 'why', 'learn', 'setup', 'post', 'emo', 'grade', 'rate',
+          'pnl', 'rr', 'r', 'risk', 'acct', 'strat', 'stratName', 'plan', 'imgs',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.id == tradeId
+        && isValidId(data.id)
+        && data.dt is string && data.dt.size() >= 1 && data.dt.size() <= 40
+        && data.pair is string && data.pair.size() >= 1 && data.pair.size() <= 40
+        && data.dir is string && data.dir.size() <= 10 && data.dir in ['long', 'short']
+        && data.entry is number
+        && (data.sl == null || data.sl is number)
+        && (data.tp == null || data.tp is number)
+        && (data.exit == null || data.exit is number)
+        && (data.lot == null || data.lot is number)
+        && data.res is string && data.res.size() <= 16 && data.res in ['open', 'win', 'loss', 'breakeven']
+        && data.why is string && data.why.size() <= 10000
+        && data.learn is string && data.learn.size() <= 10000
+        && data.setup is list && data.setup.size() <= 30 && (data.setup.size() == 0 || (data.setup[0] is string && data.setup[0].size() <= 80))
+        && data.post is list && data.post.size() <= 30 && (data.post.size() == 0 || (data.post[0] is string && data.post[0].size() <= 80))
+        && data.emo is string && data.emo.size() <= 80
+        && data.grade is string && data.grade.size() <= 10
+        && data.rate is number
+        && (data.pnl == null || data.pnl is number)
+        && (data.rr == null || data.rr is number)
+        && (data.r == null || data.r is number)
+        && (data.risk == null || data.risk is number)
+        && (data.acct == null || (data.acct is string && data.acct.size() <= 128))
+        && (data.strat == null || (data.strat is string && data.strat.size() <= 128))
+        && data.stratName is string && data.stratName.size() <= 120
+        && data.plan is list && data.plan.size() <= 50 && (data.plan.size() == 0 || data.plan[0] is map)
+        && data.imgs is list && data.imgs.size() <= 12 && (data.imgs.size() == 0 || data.imgs[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNote(data, userId, noteId) {
+      return data.keys().hasAll(['uid', 'id', 'title', 'body', 'ts', 'upd', 'pin', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'id', 'title', 'body', 'ts', 'upd', 'pin', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.id == noteId
+        && isValidId(data.id)
+        && data.title is string && data.title.size() <= 300
+        && data.body is string && data.body.size() <= 80000
+        && data.ts is number
+        && data.upd is number
+        && data.pin is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserState(data, userId, stateId) {
+      return data.keys().hasAll(['uid', 'id', 'payload', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'id', 'payload', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.id == stateId
+        && isValidId(data.id)
+        && data.id in ['workspace', 'settings', 'background', 'extras']
+        && data.payload is map
+        && data.payload.keys().size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isVerifiedOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId);
+
+      match /trades/{tradeId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(tradeId);
+        allow list: if isVerifiedOwner(userId) && existing().uid == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(tradeId)
+          && isValidTrade(incoming(), userId, tradeId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(tradeId)
+          && isValidTrade(incoming(), userId, tradeId)
+          && incoming().uid == existing().uid
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'dt', 'pair', 'dir', 'entry', 'sl', 'tp', 'exit', 'lot',
+            'res', 'why', 'learn', 'setup', 'post', 'emo', 'grade', 'rate',
+            'pnl', 'rr', 'r', 'risk', 'acct', 'strat', 'stratName', 'plan', 'imgs',
+            'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(tradeId);
+      }
+
+      match /notes/{noteId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(noteId);
+        allow list: if isVerifiedOwner(userId) && existing().uid == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(noteId)
+          && isValidNote(incoming(), userId, noteId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(noteId)
+          && isValidNote(incoming(), userId, noteId)
+          && incoming().uid == existing().uid
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'body', 'ts', 'upd', 'pin', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(noteId);
+      }
+
+      match /state/{stateId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(stateId);
+        allow list: if isVerifiedOwner(userId) && existing().uid == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(stateId)
+          && isValidUserState(incoming(), userId, stateId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(stateId)
+          && isValidUserState(incoming(), userId, stateId)
+          && incoming().uid == existing().uid
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'payload', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(stateId);
+      }
+    }
+  }
+}

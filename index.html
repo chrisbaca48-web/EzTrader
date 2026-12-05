@@ -342,8 +342,9 @@ function migrateLegacyToScope(sc){
   return true;
  }catch(e){return false}
 }
+let __ezSuppressCloud=false;
 const MEM={};let PT=null;
-const LS=(k,v)=>{if(v===undefined)return MEM[k]===undefined?null:JSON.parse(JSON.stringify(MEM[k]));MEM[k]=JSON.parse(JSON.stringify(v));schedFlush()};
+const LS=(k,v)=>{if(v===undefined)return MEM[k]===undefined?null:JSON.parse(JSON.stringify(MEM[k]));MEM[k]=JSON.parse(JSON.stringify(v));schedFlush();if(!__ezSuppressCloud)try{window.__ezCloud?.onMemSet?.(k)}catch(e){}};
 function initStore(){T=LS('tj_t')||[];N=LS('tj_n')||[];ORDER=LS('tj_tabs');STR=LS('tj_st')||{list:[],active:null};AC=LS('tj_ac')||{list:[],active:null};const s=LS('tj_s');if(s)S={...S,...s};const tg=LS('tj_tags');if(tg)S.tags=tg;const ac=LS('tj_acct');START=ac&&ac.start!=null?ac.start:null;if(!AC.list.length&&START>0){AC={list:[{id:'main',name:'Main account',start:START,rules:{}}],active:'main'};LS('tj_ac',AC)}S.tz=LS('tj_tz')||'UTC';S.h12=!!LS('tj_h12');S._loaded=1;const _pr=!!(LS('tj_priv')||LS('tj_x_hide'));document.body.classList.toggle('priv',_pr);const _ey=$('#eye');if(_ey&&typeof ICO!=='undefined')_ey.innerHTML=_pr?ICO.eyeoff:ICO.eye;applyTheme();render()}
 async function saveTrade(t){T=[t,...T.filter(x=>x.id!==t.id)].sort((a,b)=>b.dt.localeCompare(a.dt));LS('tj_t',T)}
 async function delTrade(id){if(!await ask('Delete this trade?'))return;T=T.filter(x=>x.id!==id);LS('tj_t',T);render()}
@@ -559,7 +560,7 @@ const PREBUILT=[
 let PBOPEN=(()=>{try{return localStorage.getItem(ezScopedKey('tj_pb'))!=='0'}catch(e){return true}})();
 function prebuiltHas(p){return STR.list.some(x=>x.name===p.name)}
 function addPrebuilt(k){const p=PREBUILT.find(x=>x.k===k);if(!p)return;if(prebuiltHas(p))return toast('Already in your strategies');const x={id:Date.now().toString(36)+k,name:p.name,rules:[...p.rules]};STR={list:[...STR.list,x],active:STR.active||x.id};SEL=x.id;PLANEDIT=-1;savePlan().catch(fail);vStrat();toast('Added "'+p.name+'"')}
-function prebuiltCard(){return `<style>.pbd>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}.pbd>summary::-webkit-details-marker{display:none}.pbd>summary .pbch{color:var(--muted);transition:transform .15s}.pbd:not([open])>summary .pbch{transform:rotate(-90deg)}</style><details class="card pbd" ${PBOPEN?'open':''} ontoggle="PBOPEN=this.open;try{localStorage.setItem(ezScopedKey('tj_pb'),PBOPEN?'1':'0')}catch(e){}"><summary><h3 style="margin:0">Prebuilt strategies <span style="color:var(--muted);font-weight:400;font-size:12px">${PREBUILT.length}</span></h3><span class="pbch">▾</span></summary><p style="color:var(--muted);font-size:12px;margin:12px 0 12px">Classic, widely used setups written as checklists. Adding one copies it to your strategies, where you can change any rule. No setup wins every trade, so keep tracking your own results.</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px">${PREBUILT.map(p=>`<div style="border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0"><b>${esc(p.name)}</b><span style="color:var(--muted);font-size:11px;text-transform:none;letter-spacing:0">${esc(p.style)}</span><span style="font-size:13px;color:var(--muted)">${esc(p.desc)}</span><details style="font-size:13px"><summary style="cursor:pointer;color:var(--primary)">${p.rules.length} rules</summary><ol style="margin:6px 0 0;padding-left:18px">${p.rules.map(r=>`<li style="margin:0 0 4px">${esc(r)}</li>`).join('')}</ol></details><div style="margin-top:auto;padding-top:6px">${prebuiltHas(p)?'<span class="tag">Added</span>':`<button class="s" onclick="addPrebuilt('${p.k}')">Add to my strategies</button>`}</div></div>`).join('')}</div></details>`}
+function prebuiltCard(){return `<style>.pbd>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}.pbd>summary::-webkit-details-marker{display:none}.pbd>summary .pbch{color:var(--muted);transition:transform .15s}.pbd:not([open])>summary .pbch{transform:rotate(-90deg)}</style><details class="card pbd" ${PBOPEN?'open':''} ontoggle="PBOPEN=this.open;try{localStorage.setItem(ezScopedKey('tj_pb'),PBOPEN?'1':'0')}catch(e){}try{if(!__ezSuppressCloud)window.__ezCloud?.onExtraSet?.('workspace')}catch(e){}"><summary><h3 style="margin:0">Prebuilt strategies <span style="color:var(--muted);font-weight:400;font-size:12px">${PREBUILT.length}</span></h3><span class="pbch">▾</span></summary><p style="color:var(--muted);font-size:12px;margin:12px 0 12px">Classic, widely used setups written as checklists. Adding one copies it to your strategies, where you can change any rule. No setup wins every trade, so keep tracking your own results.</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px">${PREBUILT.map(p=>`<div style="border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0"><b>${esc(p.name)}</b><span style="color:var(--muted);font-size:11px;text-transform:none;letter-spacing:0">${esc(p.style)}</span><span style="font-size:13px;color:var(--muted)">${esc(p.desc)}</span><details style="font-size:13px"><summary style="cursor:pointer;color:var(--primary)">${p.rules.length} rules</summary><ol style="margin:6px 0 0;padding-left:18px">${p.rules.map(r=>`<li style="margin:0 0 4px">${esc(r)}</li>`).join('')}</ol></details><div style="margin-top:auto;padding-top:6px">${prebuiltHas(p)?'<span class="tag">Added</span>':`<button class="s" onclick="addPrebuilt('${p.k}')">Add to my strategies</button>`}</div></div>`).join('')}</div></details>`}
 function vStrat(){if(!curStrat(SEL))SEL=STR.active||(STR.list[0]&&STR.list[0].id)||null;const cur=curStrat(SEL);
  $('#main').innerHTML=`<h2>Strategies</h2><div class="card"><h3>Your strategies</h3><p style="color:var(--muted);font-size:12px;margin:0 0 10px">Tap a strategy to edit its rules. The one marked "In use" is the default checklist on new trades (you can still switch per trade).</p>
  ${STR.list.map(x=>`<div class="row" style="margin-bottom:8px;padding:8px;border-radius:8px;${x.id===SEL?'background:color-mix(in srgb,var(--primary) 14%,transparent)':''}"><span style="flex:1;min-width:140px;cursor:pointer" onclick="SEL='${x.id}';PLANEDIT=-1;vStrat()"><b>${esc(x.name)}</b> <span style="color:var(--muted);font-size:12px">${x.rules.length} rule${x.rules.length===1?'':'s'}</span></span>${x.id===STR.active?'<span class="tag" style="background:var(--primary);color:var(--onp,#fff)">In use</span>':`<button class="s" onclick="useStrat('${x.id}')">Use</button>`}<button class="s" onclick="delStrat('${x.id}')">✕</button></div>`).join('')||'<p style="color:var(--muted);margin:0 0 10px">No strategies yet — create your first one below.</p>'}
@@ -645,7 +646,7 @@ function acctBody(){if(!AC.list.find(x=>x.id===ASEL))ASEL=AC.active||(AC.list[0]
 let LOC=true;
 function setSv(ok,msg){let e=$('#sv');if(!e){e=document.createElement('div');e.id='sv';e.style.cssText='position:fixed;left:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));font-size:11px;padding:3px 9px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--muted);z-index:15;pointer-events:none';document.body.appendChild(e)}e.textContent=msg;e.classList.toggle('bad',!ok);e.style.color=ok?'var(--muted)':'#f59e0b'}
 function schedFlush(){clearTimeout(PT);PT=setTimeout(flush,500)}
-function flush(){try{localStorage.setItem(ezMemKey(ACTIVE_SCOPE),JSON.stringify(MEM));setSv(true,'Saved on this device only')}catch(e){setSv(false,'⚠ Not saved')}return Promise.resolve()}
+function flush(){try{localStorage.setItem(ezMemKey(ACTIVE_SCOPE),JSON.stringify(MEM));const u=window.__ezAuthUser;setSv(true,u&&u.email?('Synced to '+u.email):'Saved on this device only')}catch(e){setSv(false,'⚠ Not saved')}return Promise.resolve()}
 addEventListener('pagehide',()=>{clearTimeout(PT);flush()});
 window.ezSwitchUserStorage=function(uid){
  const nextScope=ezScopeOf(uid);
@@ -688,27 +689,96 @@ window.ezSwitchUserStorage=function(uid){
  if(typeof RV!=='undefined')RV={i:0,L:[],sel:[],n:0};
  if(typeof QL!=='undefined')QL={dir:'long',emo:''};
  if(typeof UIGEN!=='undefined')UIGEN={h:215,s:60,m:'dark'};
- PBOPEN=(()=>{try{return localStorage.getItem(ezScopedKey('tj_pb',ACTIVE_SCOPE))!=='0'}catch(e){return true}})();
- Object.keys(SDO).forEach(k=>delete SDO[k]);
- try{const sd=JSON.parse(localStorage.getItem(ezScopedKey('tj_sd',ACTIVE_SCOPE))||'{}');if(sd&&typeof sd==='object')Object.assign(SDO,sd)}catch(e){}
- S={theme:{...DEF},tags:JSON.parse(JSON.stringify(DEFTAGS)),inst:{}};
- try{window.__ezResetExtras&&window.__ezResetExtras()}catch(e){}
- if(typeof window.initStore==='function')window.initStore();
+ __ezSuppressCloud=true;
+ try{
+  PBOPEN=(()=>{try{return localStorage.getItem(ezScopedKey('tj_pb',ACTIVE_SCOPE))!=='0'}catch(e){return true}})();
+  Object.keys(SDO).forEach(k=>delete SDO[k]);
+  try{const sd=JSON.parse(localStorage.getItem(ezScopedKey('tj_sd',ACTIVE_SCOPE))||'{}');if(sd&&typeof sd==='object')Object.assign(SDO,sd)}catch(e){}
+  S={theme:{...DEF},tags:JSON.parse(JSON.stringify(DEFTAGS)),inst:{}};
+  try{window.__ezResetExtras&&window.__ezResetExtras()}catch(e){}
+  if(typeof window.initStore==='function')window.initStore();
+ }finally{
+  __ezSuppressCloud=false;
+ }
+};
+window.__ezSetSyncStatus=function(ok,msg){setSv(ok,msg)};
+window.__ezGetScopeSnapshot=function(){
+ try{if(typeof _pbT!=='undefined'&&_pbT)persistNow()}catch(e){}
+ return{
+  scope:ACTIVE_SCOPE,
+  mem:JSON.parse(JSON.stringify(MEM)),
+  extraLocal:collectExtraLocal(),
+  pbOpen:PBOPEN,
+  sdo:JSON.parse(JSON.stringify(SDO))
+ };
+};
+window.__ezApplyCloudSnapshot=function(snap,opts){
+ if(!snap||typeof snap!=='object')return;
+ if(snap.scope&&snap.scope!==ACTIVE_SCOPE)return;
+ const preserve=!!(opts&&opts.preserveView);
+ const curView=view;
+ const editingTrade=preserve&&view==='new';
+ const prevY=preserve?window.scrollY:0;
+ __ezSuppressCloud=true;
+ window.__ezSuppressStartupNav=preserve;
+ try{
+  clearTimeout(PT);PT=null;
+  if(typeof _pbT!=='undefined'&&_pbT){clearTimeout(_pbT);_pbT=0}
+  Object.keys(MEM).forEach(k=>delete MEM[k]);
+  if(snap.mem&&typeof snap.mem==='object')Object.assign(MEM,JSON.parse(JSON.stringify(snap.mem)));
+  try{
+   const suf='__'+ACTIVE_SCOPE,del=[];
+   for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k&&k.startsWith('ezx_')&&k.endsWith(suf))del.push(k);
+   }
+   del.forEach(k=>localStorage.removeItem(k));
+  }catch(e){}
+  if(snap.extraLocal&&typeof snap.extraLocal==='object')applyExtraLocal(snap.extraLocal,'replace');
+  if(typeof snap.pbOpen==='boolean'){
+   PBOPEN=snap.pbOpen;
+   try{localStorage.setItem(ezScopedKey('tj_pb',ACTIVE_SCOPE),PBOPEN?'1':'0')}catch(e){}
+  }
+  if(snap.sdo&&typeof snap.sdo==='object'){
+   Object.keys(SDO).forEach(k=>delete SDO[k]);
+   Object.assign(SDO,snap.sdo);
+   try{localStorage.setItem(ezScopedKey('tj_sd',ACTIVE_SCOPE),JSON.stringify(SDO))}catch(e){}
+  }
+  try{localStorage.setItem(ezMemKey(ACTIVE_SCOPE),JSON.stringify(MEM))}catch(e){}
+  S={theme:{...DEF},tags:JSON.parse(JSON.stringify(DEFTAGS)),inst:{}};
+  if(editingTrade){
+   T=LS('tj_t')||[];N=LS('tj_n')||[];ORDER=LS('tj_tabs');STR=LS('tj_st')||{list:[],active:null};AC=LS('tj_ac')||{list:[],active:null};
+   const s=LS('tj_s');if(s)S={...S,...s};const tg=LS('tj_tags');if(tg)S.tags=tg;
+   const ac=LS('tj_acct');START=ac&&ac.start!=null?ac.start:null;S.tz=LS('tj_tz')||'UTC';S.h12=!!LS('tj_h12');S._loaded=1;
+   applyTheme();
+  }else if(typeof window.initStore==='function'){
+   if(preserve)view=curView;
+   window.initStore();
+   if(preserve)window.scrollTo(0,prevY);
+  }
+  const u=window.__ezAuthUser;
+  setSv(true,u&&u.email?('Synced to '+u.email):'Saved on this device only');
+ }finally{
+  __ezSuppressCloud=false;
+  window.__ezSuppressStartupNav=false;
+ }
 };
 window.__ezAuthWait=window.__ezAuthWait||new Promise(function(res){window.__ezAuthResolve=res});
 async function boot(){
  const ld=document.getElementById('ld')||document.createElement('div');ld.id='ld';ld.style.cssText='position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--muted)';ld.innerHTML='<div class="ldw"><span class="ldr" style="position:relative;width:68px;height:68px;box-sizing:border-box;display:block"><span class="logo" style="position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px"></span></span><b>EzTrader</b><small>Loading your journal…</small></div>';document.body.appendChild(ld);
  const stay=(()=>{try{return localStorage.getItem('ez_stay_logged_in')==='1'}catch(e){return false}})();
  if(!stay)migrateLegacyToScope('guest');
- try{const m=JSON.parse(localStorage.getItem(ezMemKey(ACTIVE_SCOPE))||'null');if(m)Object.assign(MEM,m)}catch(e){}setSv(false,'Saved on this device only');setTimeout(()=>{try{if(LS('tj_devnote'))return;LS('tj_devnote',1)}catch(e){}toast('Your data saves on this device only. Use Export backup to keep a copy.')},600)
+ try{const m=JSON.parse(localStorage.getItem(ezMemKey(ACTIVE_SCOPE))||'null');if(m)Object.assign(MEM,m)}catch(e){}setSv(false,'Saved on this device only');setTimeout(()=>{try{if(LS('tj_devnote')||stay||window.__ezAuthUser)return;LS('tj_devnote',1)}catch(e){}toast('Your data saves on this device only. Use Export backup to keep a copy.')},600)
+ __ezSuppressCloud=true;
  try{initStore();
+  __ezSuppressCloud=false;
   await Promise.race([(async()=>{
    await Promise.all([...document.querySelectorAll('link[rel=stylesheet][href*="fonts.googleapis"]')].map(l=>new Promise(r=>{if(l.sheet)return r();l.addEventListener('load',r,{once:true});l.addEventListener('error',r,{once:true})})));
    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
    if(document.fonts){await document.fonts.ready}})(),new Promise(r=>setTimeout(r,2500))]);
   await new Promise(res=>{let t,d=0;const fin=()=>{if(d)return;d=1;mo.disconnect();res()},arm=()=>{clearTimeout(t);t=setTimeout(fin,200)},mo=new MutationObserver(arm);mo.observe(document.body,{childList:true,characterData:true,subtree:true});setTimeout(fin,2200);arm()});
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
- }catch(e){}
+ }catch(e){}finally{__ezSuppressCloud=false}
  try{await Promise.race([window.__ezAuthWait,new Promise(r=>setTimeout(r,3000))])}catch(e){}
  try{window.maybeLanding&&maybeLanding()}catch(e){}
  document.documentElement.classList.remove('booting');ld.style.transition='opacity .25s';ld.style.opacity='0';ld.style.pointerEvents='none';setTimeout(()=>ld.remove(),300)}
@@ -808,7 +878,7 @@ window.undoLastImport=async function(){
  applyExtraLocal(snap.extraLocal,'replace');
  window.__ezUndoBak=null;
  try{localStorage.removeItem(uk)}catch(e){}
- await flush();initStore();toast('Restored your journal from before the last import');
+ await flush();initStore();try{window.__ezCloud?.syncAllNow?.()}catch(e){}toast('Restored your journal from before the last import');
 };
 function fmtAgo(ts){
  if(!ts)return'Never';
@@ -949,6 +1019,7 @@ async function importFile(f){
   }
   if(j.extraLocal)applyExtraLocal(j.extraLocal,mode);
   await flush();initStore();
+  try{window.__ezCloud?.syncAllNow?.()}catch(e){}
   toast('Backup '+(mode==='merge'?'merged':'restored')+' · Undo available in Settings');
  }catch(e){alert('That file is not a valid backup.')}
 }
@@ -958,7 +1029,7 @@ function setStart(v,fromSettings){if(v===''&&fromSettings){START=null;saveStart(
 let STARTEDIT=false;
 // ---- settings ----
 const SDO=(()=>{try{return JSON.parse(localStorage.getItem(ezScopedKey('tj_sd'))||'{}')}catch(e){return{}}})();
-function sdOpen(k,t){return `<style>.sdd>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.sdd>summary::-webkit-details-marker{display:none}.sdd>summary h3{margin:0}.sdd>summary .sdch{color:var(--muted);transition:transform .15s}.sdd:not([open])>summary .sdch{transform:rotate(-90deg)}</style><details class="sdd" ${SDO[k]?'open':''} ontoggle="SDO['${k}']=this.open;try{localStorage.setItem(ezScopedKey('tj_sd'),JSON.stringify(SDO))}catch(e){}"><summary><h3>${t}</h3><span class="sdch">▾</span></summary>`}
+function sdOpen(k,t){return `<style>.sdd>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.sdd>summary::-webkit-details-marker{display:none}.sdd>summary h3{margin:0}.sdd>summary .sdch{color:var(--muted);transition:transform .15s}.sdd:not([open])>summary .sdch{transform:rotate(-90deg)}</style><details class="sdd" ${SDO[k]?'open':''} ontoggle="SDO['${k}']=this.open;try{localStorage.setItem(ezScopedKey('tj_sd'),JSON.stringify(SDO))}catch(e){}try{if(!__ezSuppressCloud)window.__ezCloud?.onExtraSet?.('workspace')}catch(e){}"><summary><h3>${t}</h3><span class="sdch">▾</span></summary>`}
 function sdClose(){return '</details>'}
 function vSettings(){S.btn={...BTN0,...S.btn};const b=S.btn,t=S.theme,bad=[['text','bg'],['text','card'],['text','nav']].filter(([a,b])=>ratio(t[a],t[b])<4.5);
  $('#main').innerHTML=`<h2>Settings</h2>${sdOpen('app','Appearance')}<div class="card"><h3>Mode & presets</h3><div class="row"><button class="s" onclick="setMode('dark')">🌙 Dark</button><button class="s" onclick="setMode('light')">☀️ Light</button>${preTail()}</div>
@@ -987,11 +1058,11 @@ function vSettings(){S.btn={...BTN0,...S.btn};const b=S.btn,t=S.theme,bad=[['tex
  <div class="card"><h3>Custom instruments (calculator &amp; journal)</h3>${Object.keys(S.inst||{}).map(n=>{const i=S.inst[n];return `<div class="row" style="margin-bottom:6px"><span style="flex:1"><b>${esc(n)}</b> <span style="color:var(--muted);font-size:12px">$${i.pv}/${esc(i.label)} per lot · ${esc(i.label)} = ${i.unit} price</span></span><button class="s" onclick="delete S.inst['${jq(n)}'];vSettings()">✕</button></div>`}).join('')||'<p style="color:var(--muted);font-size:12px;margin:0 0 8px">None yet. Add pairs like EURGBP or your broker\'s index/crypto symbols. Reusing a built-in name overrides it.</p>'}
  <div class="f"><div><label>Symbol</label><input id="i_n" placeholder="EURGBP" oninput="instHint()"></div><div><label>$ per pip/point per 1.0 lot</label><input id="i_p" type="number" step="any" placeholder="12.5"></div></div><p id="i_h" style="color:var(--muted);font-size:12px;margin:8px 0 0">Pip size is detected automatically from the symbol.</p><button class="s" style="margin-top:10px" onclick="addInst()">Add instrument</button><p style="color:var(--muted);font-size:12px">Pip size: JPY pairs 0.01, other forex 0.0001, gold 0.1, silver 0.01, indices and crypto 1. Tip: for a pair, $ per pip ≈ 10 × (quote currency → USD rate) for a standard lot. Check your broker's contract specs.</p></div>
  <div class="row"><button onclick="saveSettings()">Save theme</button><button class="s" onclick="S.theme={...DEF};S.tags=JSON.parse(JSON.stringify(DEFTAGS));saveTags();S.inst={};S.btn={...BTN0};applyTheme();persistBg();render()">Reset to default</button></div>
- ${(()=>{const bs=backupStats(),undo=hasUndoSnapshot(),stColor=bs.last?(bs.due?'#f59e0b':'var(--win)'):'var(--muted)',stText=bs.last?(bs.due?'Backup due':'Up to date'):'No backup yet';return`<div class="card" id="bk_card" ondragover="event.preventDefault();this.style.borderColor='var(--primary)'" ondragleave="this.style.borderColor=''" ondrop="event.preventDefault();this.style.borderColor='';if(event.dataTransfer.files[0])importFile(event.dataTransfer.files[0])">
+ ${(()=>{const bs=backupStats(),undo=hasUndoSnapshot(),cu=window.__ezAuthUser,stColor=bs.last?(bs.due?'#f59e0b':'var(--win)'):(cu?'var(--win)':'var(--muted)'),stText=bs.last?(bs.due?'Backup due':'Up to date'):(cu?'Cloud synced':'No backup yet');return`<div class="card" id="bk_card" ondragover="event.preventDefault();this.style.borderColor='var(--primary)'" ondragleave="this.style.borderColor=''" ondrop="event.preventDefault();this.style.borderColor='';if(event.dataTransfer.files[0])importFile(event.dataTransfer.files[0])">
   <div class="bk-head">
    <div>
     <h3 style="margin:0 0 4px">Account &amp; backup</h3>
-    <p class="bk-sub"><b style="color:var(--text)">Last backup:</b> ${fmtAgo(bs.last)}${bs.newSince?` · <span style="color:#f59e0b;font-weight:600">${bs.newSince} new trade${bs.newSince>1?'s':''} since</span>`:''}</p>
+    <p class="bk-sub">${cu&&cu.email?`<b style="color:var(--text)">Cloud account:</b> ${esc(cu.email)} · `:''}<b style="color:var(--text)">Last backup:</b> ${fmtAgo(bs.last)}${bs.newSince?` · <span style="color:#f59e0b;font-weight:600">${bs.newSince} new trade${bs.newSince>1?'s':''} since</span>`:''}</p>
    </div>
    <span class="z2pill" style="background:color-mix(in srgb,${stColor} 16%,transparent);color:${stColor}">${stText}</span>
   </div>
@@ -3003,7 +3074,7 @@ window.ecMo=n=>{VM=new Date(VM.getFullYear(),VM.getMonth()+n,1,12);draw()};
 function draw(){const h=document.getElementById('ecw');if(!h)return;const sc=h.querySelector('.sc'),x=sc?sc.scrollLeft:null;
  h.querySelector('.ecg').innerHTML=(phone()?month():grid())+panel();const n=h.querySelector('.sc');if(n){if(x!=null)n.scrollLeft=x;else{const t=n.querySelector(`rect[data-k="${ymd(new Date())}"]`);if(t){const sv=n.querySelector('svg'),k=sv.getBoundingClientRect().width/sv.viewBox.baseVal.width;n.scrollLeft=Math.max(0,+t.getAttribute('x')*k-n.clientWidth/3)}}}}
 window.ecPick=k=>{SEL=k;VM=new Date(k+'T12:00');VM.setDate(1);draw()};
-window.ecDel=t=>{const a=cust().filter(o=>o.t!==t);localStorage.setItem(ezScopedKey('ezx_ev'),JSON.stringify(a));render();draw()};
+window.ecDel=t=>{const a=cust().filter(o=>o.t!==t);localStorage.setItem(ezScopedKey('ezx_ev'),JSON.stringify(a));try{window.__ezCloud?.onExtraSet?.('extras')}catch(e){}render();draw()};
 window.ecDraw=draw;
 let wasPhone=phone();window.addEventListener('resize',()=>{if(phone()!==wasPhone){wasPhone=phone();draw()}});
 const r=render;render=function(){r();if(view!=='news'||document.getElementById('ecw'))return;const m=document.getElementById('main');if(!m)return;
@@ -3014,7 +3085,7 @@ const r=render;render=function(){r();if(view!=='news'||document.getElementById('
 
 <script>/*EZ16: extra features per tab + Insights tab*/
 (function(){
-const ls=(k,v)=>{try{const sk=ezScopedKey('ezx_'+k);if(v===undefined)return JSON.parse(localStorage.getItem(sk));localStorage.setItem(sk,JSON.stringify(v))}catch(e){return null}};
+const ls=(k,v)=>{try{const sk=ezScopedKey('ezx_'+k);if(v===undefined)return JSON.parse(localStorage.getItem(sk));localStorage.setItem(sk,JSON.stringify(v));try{window.__ezCloud?.onExtraSet?.('extras')}catch(e){}}catch(e){return null}};
 const C=()=>T.filter(t=>t.pnl!=null).sort((a,b)=>a.dt.localeCompare(b.dt)),sum=a=>a.reduce((x,y)=>x+y,0),col=v=>v>0?'var(--win)':v<0?'var(--loss)':'var(--muted)',
 card=(h,b,s)=>`<div class="card ezx" ${s||''}><h3>${h}</h3>${b}</div>`,sm=t=>`<small style="color:var(--muted)">${t}</small>`,
 St=a=>{const w=a.filter(t=>t.pnl>0),gl=-sum(a.filter(t=>t.pnl<0).map(t=>t.pnl)),gp=sum(w.map(t=>t.pnl));return{n:a.length,wr:a.length?w.length/a.length:0,pf:gl?gp/gl:gp?9.99:0,exp:a.length?sum(a.map(t=>t.pnl))/a.length:0,r:a.length?sum(a.map(t=>+t.r||0))/a.length:0,pnl:sum(a.map(t=>t.pnl))}},
@@ -3060,7 +3131,7 @@ insights(){const AL=C(),now=Date.now(),L=AL.filter(t=>(!IF.a||acctId(t)===IF.a)&
  pace()+card('R-multiple distribution',`<div style="display:flex;gap:6px;align-items:flex-end;height:110px">${B.map(x=>`<div style="flex:1;text-align:center;font-size:11px;color:var(--muted)">${x[1]}<div style="height:${x[1]/bm*80}px;background:${x[2]};border-radius:5px 5px 0 0;margin:2px 0"></div>${x[0]}R</div>`).join('')}</div>`)+
  card('Long vs short',bars(Object.entries(grp(L,t=>t.dir)).map(([k,v])=>[k,St(v).exp,money(St(v).exp)+' · '+v.length])))+card('Rolling win rate (15 trades)',(()=>{const R=L.map((_,i)=>i<14?null:L.slice(i-14,i+1).filter(t=>t.pnl>0).length/15).filter(x=>x!=null);return R.length<2?sm('Needs 16+ trades.'):`<svg viewBox="0 0 300 80" preserveAspectRatio="none" style="width:100%;height:100px"><line x1="0" x2="300" y1="40" y2="40" stroke="var(--line)" stroke-dasharray="3"/><polyline fill="none" stroke="var(--primary)" stroke-width="2" vector-effect="non-scaling-stroke" points="${R.map((v,i)=>(i/(R.length-1)*300).toFixed(1)+','+(80-v*80).toFixed(1)).join(' ')}"/></svg>`+sm('Dashed line is 50%')})())+card('Edge report',tips.map(t=>`<p style="margin:7px 0;display:flex;gap:8px;align-items:flex-start"><span style="margin-top:1px;color:${/Stop or rework|costs you|worst hour|Low win rate|bigger than/.test(t)?'var(--loss)':'var(--primary)'}">${/Stop or rework|costs you|worst hour|Low win rate|bigger than/.test(t)?IC.warn:IC.bulb}</span><span>${t}</span></p>`).join('')+sm(`Avg win ${money(aw)} · avg loss ${money(al)} · ${L.length} trades over ${dv.length} days`))}};
 window.EZX={lim(v){ls('limit',+v||0);render()},f(k,v){IF[k]=v;render()},ck(i,v){const k='ck_'+new Date().toISOString().slice(0,10),a=ls(k)||[];a[i]=v;ls(k,a)},edit(){const v=prompt('Checklist items, separated by commas:',(ls('ck_items')||[]).join(', '));if(v!=null){ls('ck_items',v.split(',').map(x=>x.trim()).filter(Boolean));render()}},mood(n){const m=ls('mood')||{};m[new Date().toISOString().slice(0,10)]=n;ls('mood',m);render()},
-addEv(){const n=($('#ev_n').value||'').trim(),d=$('#ev_d').value,tm=$('#ev_t').value||'00:00';if(!n){$('#ev_n').focus();return}if(!d){$('#ev_d').focus();return}const t=new Date(d+'T'+tm).getTime();if(isNaN(t))return alert('Could not read that date or time.');const e=ls('ev')||[];e.push({n,t});ls('ev',e);render();try{window.ecPick&&ecPick(d)}catch(x){}try{toast('Added to the economic calendar')}catch(x){}},rm(i){const e=(ls('ev')||[]).sort((a,b)=>a.t-b.t);e.splice(i,1);ls('ev',e);render()},
+addEv(){const n=($('#ev_n').value||'').trim(),d=$('#ev_d').value,tm=$('#ev_t').value||'00:00';if(!n){$('#ev_n').focus();return}if(!d){$('#ev_d').focus();return}const t=new Date(d+'T'+tm).getTime();if(isNaN(t))return alert('Could not read that date or time.');const e=ls('ev')||[];e.push({n,t});ls('ev',e);try{window.__ezCloud?.onExtraSet?.('extras')}catch(x){}render();try{window.ecPick&&ecPick(d)}catch(x){}try{toast('Added to the economic calendar')}catch(x){}},rm(i){const e=(ls('ev')||[]).sort((a,b)=>a.t-b.t);e.splice(i,1);ls('ev',e);try{window.__ezCloud?.onExtraSet?.('extras')}catch(x){}render()},
 lad(){const e=+$('#x_e').value,s=+$('#x_s').value,o=$('#x_l');if(!e||!s||e===s){o.innerHTML='';return}const r=Math.abs(e-s),dr=e>s?1:-1;o.innerHTML=`<table><tr><th>Target</th><th>Price</th><th>Take</th></tr>${[[1,'50%'],[2,'30%'],[3,'20%']].map(([m,p])=>`<tr><td>${m}R</td><td>${+(e+dr*r*m).toFixed(5)}</td><td>${p}</td></tr>`).join('')}</table>`},
 ruin(){const r=+$('#x_r').value,d=+$('#x_d').value,w=+$('#x_w').value/100;if(!(r>0))return;const n=Math.floor(d/r);$('#x_o').innerHTML=`<p>You breach after <b>${n} straight losses</b>. Chance of that streak in any given run: <b>${(Math.pow(1-w,n)*100).toFixed(2)}%</b>.</p>`},
 acc(c){ls('accent',c);document.documentElement.style.setProperty('--primary',c||'');if(!c)document.documentElement.style.removeProperty('--primary')},nt(v){ls('notitle',v);document.title='EzTrader';render()}};
@@ -3393,7 +3464,7 @@ function seFix(){if(view!=='settings'||Q('#z2se'))return;let bytes=0;try{bytes=J
  Q('#main').insertAdjacentHTML('beforeend',card('z2se','Data health &amp; startup',`<div class="z2k"><div><small>Trades</small><b>${T.length}</b></div><div><small>Notes</small><b>${N.length}</b></div><div><small>Accounts</small><b>${AC.list.length}</b></div><div><small>Screenshots</small><b>${ph}</b></div><div><small>Stored data</small><b>${kb>=1024?(kb/1024).toFixed(1)+' MB':kb+' KB'}</b></div></div>
  <div class="f"><div><label>Open this tab at startup</label><select onchange="z2SV(this.value)"><option value="">Dashboard (default)</option>${navList().filter(x=>x[0]!=='dash').map(([k,l])=>`<option value="${k}" ${sv===k?'selected':''}>${esc(l)}</option>`).join('')}</select></div><div><label>Privacy</label><label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--text);margin:0;min-height:40px"><input type="checkbox" ${hid?'checked':''} onchange="z2HID(this.checked)"> Start with amounts hidden</label></div></div>
  <p style="margin:12px 0 0;font-size:12px;color:var(--muted)">Back up from Account &amp; backup above. Startup choices apply the next time you open the app.</p>`))}
-(function(){const o=window.initStore;if(typeof o!=='function')return;window.initStore=function(){const r=o.apply(this,arguments);try{if(LS('tj_x_hide'))toggleEye(true);const sv=LS('tj_x_sv');if(sv&&!location.hash&&navList().some(x=>x[0]===sv))go(sv)}catch(e){}return r}})();
+(function(){const o=window.initStore;if(typeof o!=='function')return;window.initStore=function(){const r=o.apply(this,arguments);try{if(LS('tj_x_hide'))toggleEye(true);const sv=LS('tj_x_sv');if(!window.__ezSuppressStartupNav&&sv&&!location.hash&&navList().some(x=>x[0]===sv))go(sv)}catch(e){}return r}})();
 
 /* ================= NEW TAB: REPORTS ================= */
 const R0={p:'30',g:'Setup',a:'all'};const _re2=window.__ezResetExtras;window.__ezResetExtras=()=>{_re2&&_re2();R0.p='30';R0.g='Setup';R0.a='all';R0.rows=[]};
@@ -3964,7 +4035,7 @@ body.ez-new .wl .ezh div{border-radius:14px!important}
 body.ez-new .wl .ezh div:before{border-radius:8px!important}
 </style>
 <script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { initializeApp } from 'firebase/app';
 import {
   getAuth,
   GoogleAuthProvider,
@@ -3977,19 +4048,71 @@ import {
   setPersistence,
   browserLocalPersistence,
   inMemoryPersistence,
-} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-
-const firebaseConfig = {
-  apiKey: 'AIzaSyBruRj3xE4v1lM9eIss2Gxhyd5oyGyTkuM',
-  authDomain: 'eztrader-75b94.firebaseapp.com',
-  projectId: 'eztrader-75b94',
-  storageBucket: 'eztrader-75b94.firebasestorage.app',
-  messagingSenderId: '580044980425',
-  appId: '1:580044980425:web:e02165e1d68fcc73828d18',
-};
+} from 'firebase/auth';
+import {
+  getFirestore,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  getDocFromServer,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  onSnapshot,
+  query,
+  where,
+  limit,
+  writeBatch,
+  serverTimestamp,
+} from 'firebase/firestore';
+import firebaseConfig from './firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
+const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 const auth = getAuth(app);
+
+const OperationType = {
+  CREATE: 'create',
+  UPDATE: 'update',
+  DELETE: 'delete',
+  LIST: 'list',
+  GET: 'get',
+  WRITE: 'write',
+};
+
+function handleFirestoreError(error, operationType, path) {
+  const errInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth.currentUser?.uid ?? null,
+      email: auth.currentUser?.email ?? null,
+      emailVerified: auth.currentUser?.emailVerified ?? null,
+      isAnonymous: auth.currentUser?.isAnonymous ?? null,
+      tenantId: auth.currentUser?.tenantId ?? null,
+      providerInfo:
+        auth.currentUser?.providerData?.map((provider) => ({
+          providerId: provider.providerId ?? null,
+          email: provider.email ?? null,
+        })) || [],
+    },
+    operationType,
+    path,
+  };
+  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  throw new Error(JSON.stringify(errInfo));
+}
+
+async function testConnection() {
+  try {
+    await getDocFromServer(doc(db, 'test', 'connection'));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.error('Please check your Firebase configuration.');
+    }
+  }
+}
+void testConnection();
 
 let currentUser = null;
 let currentMode = 'signin';
@@ -3997,6 +4120,11 @@ let isSubmitting = false;
 let isAuthFlowRunning = false;
 let isClearingStartupSession = false;
 let pendingVerificationEmail = '';
+let pendingVerificationUser = null;
+let pendingVerificationStayLoggedIn = false;
+let resendCooldownSeconds = 0;
+let resendCooldownTimer = null;
+let pendingSignOutPromise = null;
 
 const STAY_LOGGED_IN_KEY = 'ez_stay_logged_in';
 
@@ -4309,19 +4437,67 @@ function ensureAuthStyles() {
       height: 22px;
     }
     .ez-verify-msg {
-      margin: 8px 0 22px;
+      margin: 8px 0 14px;
       color: var(--muted);
       font-size: 14px;
       line-height: 1.6;
       overflow-wrap: anywhere;
     }
-    #ez-verify-login {
+    .ez-verify-hint {
+      margin: 0 0 16px;
+      color: color-mix(in srgb, var(--muted) 90%, var(--text));
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .ez-verify-status {
+      margin: 0 0 16px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--win);
+      background: color-mix(in srgb, var(--win) 10%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--win) 35%, var(--line));
+    }
+    .ez-verify-status.err {
+      color: var(--loss);
+      background: color-mix(in srgb, var(--loss) 10%, var(--card));
+      border-color: color-mix(in srgb, var(--loss) 35%, var(--line));
+    }
+    .ez-verify-status[hidden] {
+      display: none !important;
+    }
+    .ez-verify-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #ez-verify-login,
+    #ez-verify-resend {
       width: 100%;
       padding: 11px 16px;
       min-height: 44px;
       border-radius: 10px;
       font-size: 14.5px;
       font-weight: 600;
+    }
+    #ez-verify-resend {
+      background: color-mix(in srgb, var(--bg) 70%, var(--card));
+      color: var(--text);
+      border: 1px solid var(--line);
+      font-size: 14px;
+      box-shadow: none !important;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    #ez-verify-resend:hover:not(:disabled) {
+      border-color: color-mix(in srgb, var(--text) 28%, var(--line));
+      background: color-mix(in srgb, var(--text) 6%, var(--card));
+      filter: none;
+    }
+    #ez-verify-resend:disabled,
+    #ez-verify-login:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
     .ez-nav-logout-sep {
       height: 1px;
@@ -4531,21 +4707,49 @@ function buildAuthModal() {
   verifyMsg.id = 'ez-verify-msg';
   verifyMsg.className = 'ez-verify-msg';
 
+  const verifyHint = document.createElement('p');
+  verifyHint.id = 'ez-verify-hint';
+  verifyHint.className = 'ez-verify-hint';
+  verifyHint.textContent = 'Check your Spam or Junk folder if you do not see it within a minute.';
+
+  const verifyStatus = document.createElement('div');
+  verifyStatus.id = 'ez-verify-status';
+  verifyStatus.className = 'ez-verify-status';
+  verifyStatus.setAttribute('role', 'status');
+  verifyStatus.hidden = true;
+
+  const verifyActions = document.createElement('div');
+  verifyActions.className = 'ez-verify-actions';
+
   const verifyLoginBtn = document.createElement('button');
   verifyLoginBtn.type = 'button';
   verifyLoginBtn.id = 'ez-verify-login';
-  verifyLoginBtn.textContent = 'Login';
+  verifyLoginBtn.textContent = "I've verified my email";
+
+  const verifyResendBtn = document.createElement('button');
+  verifyResendBtn.type = 'button';
+  verifyResendBtn.id = 'ez-verify-resend';
+  verifyResendBtn.textContent = 'Resend verification email';
+
+  verifyActions.append(verifyLoginBtn, verifyResendBtn);
 
   const verifyFoot = document.createElement('div');
   verifyFoot.className = 'ez-auth-foot';
+
+  const verifySigninBtn = document.createElement('button');
+  verifySigninBtn.type = 'button';
+  verifySigninBtn.id = 'ez-verify-signin';
+  verifySigninBtn.className = 'ez-auth-link';
+  verifySigninBtn.textContent = 'Back to Sign in';
+
   const verifyBackBtn = document.createElement('button');
   verifyBackBtn.type = 'button';
   verifyBackBtn.id = 'ez-verify-back';
   verifyBackBtn.className = 'ez-auth-link ez-auth-link-muted';
   verifyBackBtn.textContent = '← Back to welcome';
-  verifyFoot.appendChild(verifyBackBtn);
+  verifyFoot.append(verifySigninBtn, verifyBackBtn);
 
-  verifyPanel.append(verifyBadge, verifyTitle, verifyMsg, verifyLoginBtn, verifyFoot);
+  verifyPanel.append(verifyBadge, verifyTitle, verifyMsg, verifyHint, verifyStatus, verifyActions, verifyFoot);
 
   card.append(mainPanel, verifyPanel);
   wrap.append(brand, card);
@@ -4558,21 +4762,119 @@ function buildAuthModal() {
     setMode(currentMode === 'signin' ? 'signup' : 'signin')
   );
   backBtn.addEventListener('click', () => {
+    void clearPendingVerificationSession();
     closeAuth();
     window.showLanding?.();
   });
 
-  verifyLoginBtn.addEventListener('click', () => {
+  verifyLoginBtn.addEventListener('click', async () => {
+    const activeUnverified = pendingVerificationUser || (auth.currentUser && !auth.currentUser.emailVerified ? auth.currentUser : null);
+    if (!activeUnverified) {
+      const prefill = pendingVerificationEmail;
+      openAuth('signin');
+      if (prefill) {
+        emailInput.value = prefill;
+        setTimeout(() => {
+          passInput.focus();
+        }, 20);
+      }
+      return;
+    }
+
+    verifyLoginBtn.disabled = true;
+    const prevLabel = verifyLoginBtn.textContent;
+    verifyLoginBtn.textContent = 'Checking verification…';
+    setVerifyStatus('', false);
+    isAuthFlowRunning = true;
+
+    try {
+      await activeUnverified.reload();
+      const refreshedUser = auth.currentUser || activeUnverified;
+      if (!refreshedUser.emailVerified) {
+        setVerifyStatus(
+          'Your email is not verified yet. Open the link in your email (check Spam/Junk) and try again.',
+          true
+        );
+        return;
+      }
+
+      await refreshedUser.getIdToken(true);
+      const stayLoggedIn = pendingVerificationStayLoggedIn;
+      if (stayLoggedIn) {
+        await setPersistence(auth, browserLocalPersistence).catch(() => undefined);
+      }
+      setStayLoggedInPref(stayLoggedIn);
+      pendingVerificationUser = null;
+      pendingVerificationEmail = '';
+      pendingVerificationStayLoggedIn = false;
+      stopResendCooldown();
+      currentUser = refreshedUser;
+      window.__ezAuthUser = refreshedUser;
+      exitDemoIfActive();
+      window.ezSwitchUserStorage?.(refreshedUser.uid);
+      void ezCloud.startForUser(refreshedUser);
+      passInput.value = '';
+      onAuthSuccess();
+    } catch (error) {
+      const code = (error && error.code) || '';
+      if (code === 'auth/network-request-failed') {
+        setVerifyStatus('Network error. Please check your connection and try again.', true);
+      } else {
+        const prefill = pendingVerificationEmail;
+        await clearPendingVerificationSession();
+        openAuth('signin');
+        if (prefill) {
+          emailInput.value = prefill;
+        }
+        showError('Please sign in again to finish verifying your email.');
+      }
+    } finally {
+      isAuthFlowRunning = false;
+      verifyLoginBtn.disabled = false;
+      verifyLoginBtn.textContent = prevLabel;
+    }
+  });
+
+  verifyResendBtn.addEventListener('click', async () => {
+    const targetUser = pendingVerificationUser || (auth.currentUser && !auth.currentUser.emailVerified ? auth.currentUser : null);
+    if (!targetUser) {
+      const prefill = pendingVerificationEmail;
+      openAuth('signin');
+      if (prefill) {
+        emailInput.value = prefill;
+      }
+      showError('Please sign in to resend the verification email.');
+      return;
+    }
+    if (resendCooldownSeconds > 0) return;
+
+    verifyResendBtn.disabled = true;
+    verifyResendBtn.textContent = 'Sending…';
+    setVerifyStatus('', false);
+
+    const res = await sendVerificationForUser(targetUser);
+    if (res.ok) {
+      setVerifyStatus(`Verification email sent to ${pendingVerificationEmail || targetUser.email || 'your email'}. Check your inbox and Spam/Junk folder.`, false);
+    } else {
+      setVerifyStatus(res.message, true);
+      syncResendButtonUI();
+    }
+  });
+
+  verifySigninBtn.addEventListener('click', async () => {
+    const prefill = pendingVerificationEmail;
+    await clearPendingVerificationSession();
     openAuth('signin');
-    if (pendingVerificationEmail) {
-      emailInput.value = pendingVerificationEmail;
+    if (prefill) {
+      emailInput.value = prefill;
       setTimeout(() => {
         passInput.focus();
       }, 20);
     }
   });
 
-  verifyBackBtn.addEventListener('click', () => {
+  verifyBackBtn.addEventListener('click', async () => {
+    await clearPendingVerificationSession();
     closeAuth();
     window.showLanding?.();
   });
@@ -4588,6 +4890,9 @@ function buildAuthModal() {
     clearError();
 
     try {
+      if (pendingSignOutPromise) {
+        await pendingSignOutPromise.catch(() => undefined);
+      }
       const stayLoggedIn = currentMode === 'signin' && stayInput.checked;
       await setPersistence(
         auth,
@@ -4601,20 +4906,28 @@ function buildAuthModal() {
       if (!signedInUser.emailVerified) {
         const userEmail = signedInUser.email || '';
         setStayLoggedInPref(false);
-        await signOut(auth).catch(() => undefined);
+        pendingVerificationUser = signedInUser;
+        pendingVerificationStayLoggedIn = stayLoggedIn;
         currentUser = null;
         window.__ezAuthUser = null;
+        ezCloud.teardown();
+        window.ezSwitchUserStorage?.(null);
         syncLogoutButton();
+        const sendRes = await sendVerificationForUser(signedInUser);
         isAuthFlowRunning = false;
-        showVerificationScreen(userEmail);
+        showVerificationScreen(userEmail, sendRes);
         return;
       }
 
+      pendingVerificationUser = null;
+      pendingVerificationStayLoggedIn = false;
+      stopResendCooldown();
       setStayLoggedInPref(stayLoggedIn);
       currentUser = signedInUser;
       window.__ezAuthUser = signedInUser;
       exitDemoIfActive();
       window.ezSwitchUserStorage?.(signedInUser.uid);
+      void ezCloud.startForUser(signedInUser);
       passInput.value = '';
       isAuthFlowRunning = false;
       onAuthSuccess();
@@ -4666,6 +4979,9 @@ function buildAuthModal() {
     clearError();
 
     try {
+      if (pendingSignOutPromise) {
+        await pendingSignOutPromise.catch(() => undefined);
+      }
       if (currentMode === 'signin') {
         const stayLoggedIn = stayInput.checked;
         await setPersistence(
@@ -4680,20 +4996,33 @@ function buildAuthModal() {
           const userEmail = signedInUser.email || email;
           passInput.value = '';
           setStayLoggedInPref(false);
-          await signOut(auth).catch(() => undefined);
+          pendingVerificationUser = signedInUser;
+          pendingVerificationStayLoggedIn = stayLoggedIn;
           currentUser = null;
           window.__ezAuthUser = null;
+          ezCloud.teardown();
+          window.ezSwitchUserStorage?.(null);
           syncLogoutButton();
+          const sendRes = await sendVerificationForUser(signedInUser);
           isAuthFlowRunning = false;
-          showVerificationScreen(userEmail);
+          showVerificationScreen(userEmail, sendRes);
           return;
         }
 
+        const tokenRes = await signedInUser.getIdTokenResult().catch(() => null);
+        if (!tokenRes?.claims?.email_verified) {
+          await signedInUser.getIdToken(true).catch(() => undefined);
+        }
+
+        pendingVerificationUser = null;
+        pendingVerificationStayLoggedIn = false;
+        stopResendCooldown();
         setStayLoggedInPref(stayLoggedIn);
         currentUser = signedInUser;
         window.__ezAuthUser = signedInUser;
         exitDemoIfActive();
         window.ezSwitchUserStorage?.(signedInUser.uid);
+        void ezCloud.startForUser(signedInUser);
         passInput.value = '';
         isAuthFlowRunning = false;
         onAuthSuccess();
@@ -4701,20 +5030,21 @@ function buildAuthModal() {
         setStayLoggedInPref(false);
         await setPersistence(auth, inMemoryPersistence);
         const cred = await createUserWithEmailAndPassword(auth, email, password);
-        const userEmail = cred.user.email || email;
+        const createdUser = auth.currentUser || cred.user;
+        const userEmail = createdUser.email || email;
 
-        try {
-          await sendEmailVerification(cred.user);
-        } finally {
-          await signOut(auth).catch(() => undefined);
-          currentUser = null;
-          window.__ezAuthUser = null;
-          syncLogoutButton();
-        }
+        pendingVerificationUser = createdUser;
+        pendingVerificationStayLoggedIn = false;
+        currentUser = null;
+        window.__ezAuthUser = null;
+        ezCloud.teardown();
+        window.ezSwitchUserStorage?.(null);
+        syncLogoutButton();
 
+        const sendRes = await sendVerificationForUser(createdUser);
         passInput.value = '';
         isAuthFlowRunning = false;
-        showVerificationScreen(userEmail);
+        showVerificationScreen(userEmail, sendRes);
       }
     } catch (error) {
       isAuthFlowRunning = false;
@@ -4727,6 +5057,8 @@ function buildAuthModal() {
           code === 'auth/invalid-email'
         ) {
           showError('Email or password is incorrect');
+        } else if (code === 'auth/operation-not-allowed') {
+          showError('Email/password sign-in is not enabled yet in Firebase Authentication. Enable it in the Firebase Console or continue with Google.');
         } else if (code === 'auth/too-many-requests') {
           showError('Too many failed attempts. Please try again later.');
         } else if (code === 'auth/network-request-failed') {
@@ -4737,6 +5069,8 @@ function buildAuthModal() {
       } else {
         if (code === 'auth/email-already-in-use') {
           showError('User already exists. Please sign in');
+        } else if (code === 'auth/operation-not-allowed') {
+          showError('Email/password sign-up is not enabled yet in Firebase Authentication. Enable it in the Firebase Console or continue with Google.');
         } else if (code === 'auth/invalid-email') {
           showError('Please enter a valid email address.');
         } else if (code === 'auth/weak-password') {
@@ -4864,12 +5198,115 @@ function lockBackgroundForAuth(locked) {
   }
 }
 
+function stopResendCooldown() {
+  if (resendCooldownTimer) {
+    clearInterval(resendCooldownTimer);
+    resendCooldownTimer = null;
+  }
+  resendCooldownSeconds = 0;
+  syncResendButtonUI();
+}
+
+function syncResendButtonUI() {
+  const btn = document.getElementById('ez-verify-resend');
+  if (!btn) return;
+  if (resendCooldownSeconds > 0) {
+    btn.disabled = true;
+    btn.textContent = `Resend available in ${resendCooldownSeconds}s`;
+  } else {
+    btn.disabled = false;
+    btn.textContent = 'Resend verification email';
+  }
+}
+
+function startResendCooldown(seconds = 30) {
+  stopResendCooldown();
+  resendCooldownSeconds = seconds;
+  syncResendButtonUI();
+  resendCooldownTimer = setInterval(() => {
+    resendCooldownSeconds = Math.max(0, resendCooldownSeconds - 1);
+    if (resendCooldownSeconds <= 0) {
+      stopResendCooldown();
+    } else {
+      syncResendButtonUI();
+    }
+  }, 1000);
+}
+
+function setVerifyStatus(message, isError = false) {
+  const statusEl = document.getElementById('ez-verify-status');
+  if (!statusEl) return;
+  if (!message) {
+    statusEl.textContent = '';
+    statusEl.classList.remove('err');
+    statusEl.hidden = true;
+    return;
+  }
+  statusEl.textContent = message;
+  statusEl.classList.toggle('err', isError);
+  statusEl.hidden = false;
+}
+
+function mapVerificationSendError(error) {
+  const code = (error && error.code) || '';
+  if (code === 'auth/too-many-requests') {
+    return 'Too many verification emails requested. Wait a minute, check your Spam/Junk folder, and try Resend again.';
+  }
+  if (code === 'auth/network-request-failed') {
+    return 'Network error while sending the verification email. Check your connection and tap Resend.';
+  }
+  if (code === 'auth/user-token-expired' || code === 'auth/requires-recent-login') {
+    return 'Your session expired. Go back to Sign in to resend the verification email.';
+  }
+  return `Could not send verification email${code ? ` (${code})` : ''}. Tap Resend verification email to try again.`;
+}
+
+async function sendVerificationForUser(user) {
+  if (!user) {
+    return {
+      ok: false,
+      code: 'auth/no-current-user',
+      message: 'Please sign in again to resend the verification email.',
+    };
+  }
+  try {
+    await sendEmailVerification(user);
+    startResendCooldown(30);
+    return { ok: true, code: '', message: '' };
+  } catch (error) {
+    const code = (error && error.code) || '';
+    console.error('sendEmailVerification failed:', error);
+    return {
+      ok: false,
+      code,
+      message: mapVerificationSendError(error),
+    };
+  }
+}
+
+async function clearPendingVerificationSession() {
+  stopResendCooldown();
+  pendingVerificationUser = null;
+  pendingVerificationStayLoggedIn = false;
+  if (auth.currentUser && !auth.currentUser.emailVerified) {
+    const p = signOut(auth)
+      .catch(() => undefined)
+      .finally(() => {
+        if (pendingSignOutPromise === p) pendingSignOutPromise = null;
+      });
+    pendingSignOutPromise = p;
+    await p;
+  }
+}
+
 function openAuth(mode = 'signin') {
+  void clearPendingVerificationSession();
   const modal = buildAuthModal();
   const mainPanel = document.getElementById('ez-auth-main-panel');
   const verifyPanel = document.getElementById('ez-auth-verify-panel');
   if (mainPanel) mainPanel.hidden = false;
   if (verifyPanel) verifyPanel.hidden = true;
+  setVerifyStatus('', false);
   modal.setAttribute('aria-labelledby', 'ez-auth-title');
   setMode(mode);
   modal.hidden = false;
@@ -4884,7 +5321,7 @@ function openAuth(mode = 'signin') {
   }, 20);
 }
 
-function showVerificationScreen(email) {
+function showVerificationScreen(email, sendResult = null) {
   const modal = buildAuthModal();
   pendingVerificationEmail = email;
   const mainPanel = document.getElementById('ez-auth-main-panel');
@@ -4895,8 +5332,20 @@ function showVerificationScreen(email) {
   clearError();
   if (mainPanel) mainPanel.hidden = true;
   if (verifyPanel) verifyPanel.hidden = false;
+  syncResendButtonUI();
+
   if (verifyMsg) {
-    verifyMsg.textContent = `We have sent you a verification email to ${email}. Please verify it and log in.`;
+    if (sendResult && !sendResult.ok) {
+      verifyMsg.textContent = `Your account (${email}) is not verified yet.`;
+    } else {
+      verifyMsg.textContent = `We have sent a verification email to ${email}. Click the link in the email, then tap "I've verified my email" below.`;
+    }
+  }
+
+  if (sendResult && !sendResult.ok) {
+    setVerifyStatus(sendResult.message, true);
+  } else {
+    setVerifyStatus('', false);
   }
 
   modal.setAttribute('aria-labelledby', 'ez-verify-title');
@@ -4912,6 +5361,7 @@ function closeAuth() {
   if (modal) {
     modal.hidden = true;
   }
+  setVerifyStatus('', false);
   clearError();
   lockBackgroundForAuth(false);
 }
@@ -4935,7 +5385,7 @@ function onAuthSuccess() {
 let isSyncingNav = false;
 
 function syncLogoutButton() {
-  const activeUser = currentUser || auth.currentUser;
+  const activeUser = currentUser && currentUser.emailVerified ? currentUser : null;
   document.body.classList.toggle('ez-signed-in', Boolean(activeUser));
 
   const nav = document.getElementById('nav');
@@ -5023,10 +5473,1066 @@ function syncLogoutButton() {
   }
 }
 
+const STATE_BUCKETS = {
+  workspace: [
+    'tj_ac',
+    'tj_acct',
+    'tj_st',
+    'tj_tabs',
+    'tj_tz',
+    'tj_h12',
+    'tj_goal',
+    'tj_style',
+    'tj_ach',
+    'tj_rit',
+    'tj_ov',
+    'tj_ob',
+    'tj_osd',
+    'tj_lv',
+    'tj_devnote',
+    'tj_bk',
+    'tj_bk_cnt',
+    'tj_bk_freq',
+    'tj_bks',
+    'tj_nr',
+    'tj_ns',
+  ],
+  settings: ['tj_s', 'tj_tags', 'tj_priv', 'tj_pre', 'tj_pre_s'],
+  background: [],
+  extras: ['tj_x_dn', 'tj_x_pay', 'tj_x_dl', 'tj_x_wl', 'tj_x_pb', 'tj_x_sv', 'tj_x_hide'],
+};
+
+const KEY_TO_BUCKET = {};
+Object.entries(STATE_BUCKETS).forEach(([bucket, keys]) => {
+  keys.forEach((k) => {
+    KEY_TO_BUCKET[k] = bucket;
+  });
+});
+
+function cleanId(raw, prefix = 'id') {
+  const cleaned = String(raw ?? '')
+    .replace(/[^a-zA-Z0-9_\-]/g, '_')
+    .slice(0, 128);
+  return cleaned || `${prefix}_${Date.now().toString(36)}`;
+}
+
+function numOrNull(v) {
+  if (v === '' || v == null) return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+function strClamp(v, max) {
+  return String(v == null ? '' : v).slice(0, max);
+}
+
+function stripUndefined(val) {
+  if (val === undefined) return null;
+  if (val === null || typeof val !== 'object') {
+    if (typeof val === 'number' && !Number.isFinite(val)) return null;
+    return val;
+  }
+  if (Array.isArray(val)) {
+    return val.map((item) => stripUndefined(item));
+  }
+  const out = {};
+  for (const [k, v] of Object.entries(val)) {
+    if (v === undefined) continue;
+    out[k] = stripUndefined(v);
+  }
+  return out;
+}
+
+async function shrinkDataUrl(dataUrl, maxDim = 760, quality = 0.56) {
+  if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) return dataUrl;
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round((img.width || 1) * scale));
+        canvas.height = Math.max(1, Math.round((img.height || 1) * scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return resolve(dataUrl);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      } catch {
+        resolve(dataUrl);
+      }
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+function normalizeTradeDoc(t, uid) {
+  const id = cleanId(t.id, 'tr');
+  const dir = t.dir === 'short' ? 'short' : 'long';
+  const res = ['open', 'win', 'loss', 'breakeven'].includes(t.res) ? t.res : 'open';
+  const setupList = Array.isArray(t.setup)
+    ? t.setup.slice(0, 30).map((x) => strClamp(x, 80)).filter(Boolean)
+    : t.setup
+      ? [strClamp(t.setup, 80)]
+      : [];
+  const postList = Array.isArray(t.post)
+    ? t.post.slice(0, 30).map((x) => strClamp(x, 80)).filter(Boolean)
+    : t.post
+      ? [strClamp(t.post, 80)]
+      : [];
+  const planList = Array.isArray(t.plan)
+    ? t.plan
+        .slice(0, 50)
+        .filter((x) => x && typeof x === 'object')
+        .map((x) => ({ t: strClamp(x.t, 300), ok: Boolean(x.ok) }))
+    : [];
+  const imgsList = Array.isArray(t.imgs)
+    ? t.imgs
+        .slice(0, 12)
+        .filter((x) => x && typeof x === 'object' && typeof x.url === 'string' && x.url)
+        .map((x) => ({ url: String(x.url), kind: strClamp(x.kind || 'setup', 24) }))
+    : [];
+
+  return {
+    uid,
+    id,
+    dt: strClamp(t.dt || new Date().toISOString().slice(0, 16), 40),
+    pair: strClamp(t.pair || 'EURUSD', 40),
+    dir,
+    entry: numOrNull(t.entry) ?? 0,
+    sl: numOrNull(t.sl),
+    tp: numOrNull(t.tp),
+    exit: numOrNull(t.exit),
+    lot: numOrNull(t.lot),
+    res,
+    why: strClamp(t.why || '', 10000),
+    learn: strClamp(t.learn || '', 10000),
+    setup: setupList,
+    post: postList,
+    emo: strClamp(t.emo || '', 80),
+    grade: strClamp(t.grade || '', 10),
+    rate: numOrNull(t.rate) ?? 0,
+    pnl: numOrNull(t.pnl),
+    rr: numOrNull(t.rr),
+    r: numOrNull(t.r),
+    risk: numOrNull(t.risk),
+    acct: t.acct == null || t.acct === '' ? null : strClamp(t.acct, 128),
+    strat: t.strat == null || t.strat === '' ? null : strClamp(t.strat, 128),
+    stratName: strClamp(t.stratName || '', 120),
+    plan: planList,
+    imgs: imgsList,
+  };
+}
+
+async function fitTradeDoc(t, uid) {
+  const docObj = normalizeTradeDoc(t, uid);
+  if (JSON.stringify(docObj).length > 820000 && docObj.imgs.length) {
+    const shrunk = [];
+    for (const im of docObj.imgs) {
+      shrunk.push({ ...im, url: await shrinkDataUrl(im.url, 720, 0.52) });
+    }
+    docObj.imgs = shrunk;
+    while (JSON.stringify(docObj).length > 900000 && docObj.imgs.length > 0) {
+      docObj.imgs.pop();
+    }
+  }
+  return docObj;
+}
+
+function normalizeNoteDoc(n, uid) {
+  const id = cleanId(n.id, 'note');
+  return {
+    uid,
+    id,
+    title: strClamp(n.title || 'Untitled note', 300),
+    body: strClamp(n.body || '', 80000),
+    ts: numOrNull(n.ts) ?? Date.now(),
+    upd: numOrNull(n.upd) ?? numOrNull(n.ts) ?? Date.now(),
+    pin: Boolean(n.pin),
+  };
+}
+
+function extractStatePayloads(snap) {
+  const mem = snap?.mem && typeof snap.mem === 'object' ? snap.mem : {};
+  const extraLocal = snap?.extraLocal && typeof snap.extraLocal === 'object' ? snap.extraLocal : {};
+
+  const wsPayload = {};
+  STATE_BUCKETS.workspace.forEach((k) => {
+    if (mem[k] !== undefined) wsPayload[k] = stripUndefined(mem[k]);
+  });
+  if (typeof snap?.pbOpen === 'boolean') wsPayload.tj_pb_open = snap.pbOpen;
+  if (snap?.sdo && typeof snap.sdo === 'object' && Object.keys(snap.sdo).length) {
+    wsPayload.tj_sd = stripUndefined(snap.sdo);
+  }
+
+  const settingsPayload = {};
+  STATE_BUCKETS.settings.forEach((k) => {
+    if (mem[k] === undefined) return;
+    if (k === 'tj_s' && mem.tj_s && typeof mem.tj_s === 'object') {
+      const { bg: _omitBg, ...rest } = mem.tj_s;
+      settingsPayload.tj_s = stripUndefined(rest);
+    } else {
+      settingsPayload[k] = stripUndefined(mem[k]);
+    }
+  });
+
+  const bgPayload = {};
+  if (mem.tj_s && typeof mem.tj_s === 'object' && mem.tj_s.bg) {
+    bgPayload.bg = stripUndefined(mem.tj_s.bg);
+  }
+
+  const extrasPayload = {};
+  STATE_BUCKETS.extras.forEach((k) => {
+    if (mem[k] !== undefined) extrasPayload[k] = stripUndefined(mem[k]);
+  });
+  const ckDays = {};
+  Object.entries(extraLocal).forEach(([k, v]) => {
+    if (!k.startsWith('ezx_')) return;
+    const sub = k.slice(4);
+    if (sub.startsWith('ck_') && sub !== 'ck_items') {
+      ckDays[sub.slice(3)] = stripUndefined(v);
+    } else if (['notitle', 'limit', 'accent', 'ev', 'mood', 'ck_items'].includes(sub)) {
+      extrasPayload[k] = stripUndefined(v);
+    }
+  });
+  if (Object.keys(ckDays).length) extrasPayload.ezx_ck_days = ckDays;
+
+  return {
+    workspace: wsPayload,
+    settings: settingsPayload,
+    background: bgPayload,
+    extras: extrasPayload,
+  };
+}
+
+function mergeSnapWithCloud(localSnap, cloudTrades, cloudNotes, cloudBuckets) {
+  const localMem = localSnap?.mem || {};
+  const byId = (a, b, pick) => {
+    const map = new Map((a || []).filter((x) => x && x.id != null).map((x) => [String(x.id), x]));
+    (b || []).forEach((x) => {
+      if (!x || x.id == null) return;
+      const k = String(x.id);
+      const prev = map.get(k);
+      map.set(k, prev ? (pick ? pick(prev, x) : x) : x);
+    });
+    return [...map.values()];
+  };
+
+  const localRealTrades = Array.isArray(localMem.tj_t)
+    ? localMem.tj_t.filter((t) => t && !String(t.id).startsWith('demo'))
+    : [];
+  const mergedTrades = byId(localRealTrades, cloudTrades, (_loc, cld) => cld).sort((a, b) =>
+    String(b.dt || '').localeCompare(String(a.dt || ''))
+  );
+
+  const localNotes = Array.isArray(localMem.tj_n) ? localMem.tj_n : [];
+  const mergedNotes = byId(localNotes, cloudNotes, (loc, cld) =>
+    (cld.upd || cld.ts || 0) >= (loc.upd || loc.ts || 0) ? cld : loc
+  ).sort((a, b) => (b.upd || b.ts || 0) - (a.upd || a.ts || 0));
+
+  const mergedMem = { ...localMem };
+  const mergedExtra = { ...(localSnap?.extraLocal || {}) };
+  let mergedPbOpen = typeof localSnap?.pbOpen === 'boolean' ? localSnap.pbOpen : true;
+  let mergedSdo = { ...(localSnap?.sdo || {}) };
+
+  const ws = cloudBuckets.workspace;
+  if (ws) {
+    Object.entries(ws).forEach(([k, v]) => {
+      if (k === 'tj_pb_open') {
+        mergedPbOpen = Boolean(v);
+      } else if (k === 'tj_sd' && v && typeof v === 'object') {
+        mergedSdo = { ...mergedSdo, ...v };
+      } else if (k === 'tj_ac' && v && Array.isArray(v.list)) {
+        const cur = mergedMem.tj_ac && Array.isArray(mergedMem.tj_ac.list) ? mergedMem.tj_ac : { list: [], active: null };
+        mergedMem.tj_ac = {
+          list: byId(cur.list, v.list),
+          active: v.active || cur.active,
+        };
+      } else if (k === 'tj_st' && v && Array.isArray(v.list)) {
+        const cur = mergedMem.tj_st && Array.isArray(mergedMem.tj_st.list) ? mergedMem.tj_st : { list: [], active: null };
+        mergedMem.tj_st = {
+          list: byId(cur.list, v.list),
+          active: v.active || cur.active,
+        };
+      } else {
+        mergedMem[k] = v;
+      }
+    });
+  }
+
+  const st = cloudBuckets.settings;
+  if (st) {
+    Object.entries(st).forEach(([k, v]) => {
+      if (k === 'tj_s' && v && typeof v === 'object') {
+        const prevBg = mergedMem.tj_s?.bg;
+        mergedMem.tj_s = { ...(mergedMem.tj_s || {}), ...v, ...(prevBg ? { bg: prevBg } : {}) };
+      } else {
+        mergedMem[k] = v;
+      }
+    });
+  }
+
+  const bg = cloudBuckets.background;
+  if (bg && bg.bg) {
+    mergedMem.tj_s = { ...(mergedMem.tj_s || {}), bg: bg.bg };
+  }
+
+  const ex = cloudBuckets.extras;
+  if (ex) {
+    Object.entries(ex).forEach(([k, v]) => {
+      if (k === 'ezx_ck_days' && v && typeof v === 'object') {
+        Object.entries(v).forEach(([day, arr]) => {
+          mergedExtra['ezx_ck_' + day] = arr;
+        });
+      } else if (k.startsWith('ezx_')) {
+        mergedExtra[k] = v;
+      } else {
+        mergedMem[k] = v;
+      }
+    });
+  }
+
+  mergedMem.tj_t = mergedTrades;
+  mergedMem.tj_n = mergedNotes;
+
+  return {
+    scope: localSnap?.scope,
+    mem: mergedMem,
+    extraLocal: mergedExtra,
+    pbOpen: mergedPbOpen,
+    sdo: mergedSdo,
+  };
+}
+
+function buildSnapFromCloud(scope, cloudTrades, cloudNotes, cloudBuckets) {
+  const mem = {};
+  const extraLocal = {};
+  let pbOpen = true;
+  let sdo = {};
+
+  const ws = cloudBuckets.workspace || {};
+  Object.entries(ws).forEach(([k, v]) => {
+    if (k === 'tj_pb_open') pbOpen = Boolean(v);
+    else if (k === 'tj_sd' && v && typeof v === 'object') sdo = { ...v };
+    else mem[k] = v;
+  });
+
+  const st = cloudBuckets.settings || {};
+  Object.entries(st).forEach(([k, v]) => {
+    mem[k] = v;
+  });
+
+  const bg = cloudBuckets.background || {};
+  if (bg.bg) {
+    mem.tj_s = { ...(mem.tj_s || {}), bg: bg.bg };
+  }
+
+  const ex = cloudBuckets.extras || {};
+  Object.entries(ex).forEach(([k, v]) => {
+    if (k === 'ezx_ck_days' && v && typeof v === 'object') {
+      Object.entries(v).forEach(([day, arr]) => {
+        extraLocal['ezx_ck_' + day] = arr;
+      });
+    } else if (k.startsWith('ezx_')) {
+      extraLocal[k] = v;
+    } else {
+      mem[k] = v;
+    }
+  });
+
+  mem.tj_t = [...cloudTrades].sort((a, b) => String(b.dt || '').localeCompare(String(a.dt || '')));
+  mem.tj_n = [...cloudNotes].sort((a, b) => (b.upd || b.ts || 0) - (a.upd || a.ts || 0));
+
+  return { scope, mem, extraLocal, pbOpen, sdo };
+}
+
+function hasMeaningfulLocalData(snap) {
+  const mem = snap?.mem || {};
+  const realTrades = Array.isArray(mem.tj_t)
+    ? mem.tj_t.filter((t) => t && !String(t.id).startsWith('demo'))
+    : [];
+  if (realTrades.length > 0) return true;
+  if (Array.isArray(mem.tj_n) && mem.tj_n.length > 0) return true;
+  if (mem.tj_ac && Array.isArray(mem.tj_ac.list) && mem.tj_ac.list.some((a) => a && a.id !== 'demo')) return true;
+  if (mem.tj_st && Array.isArray(mem.tj_st.list) && mem.tj_st.list.length > 0) return true;
+  if (mem.tj_x_pay && Array.isArray(mem.tj_x_pay) && mem.tj_x_pay.length > 0) return true;
+  if (mem.tj_x_dn && Object.keys(mem.tj_x_dn).length > 0) return true;
+  if (mem.tj_x_pb && Object.keys(mem.tj_x_pb).length > 0) return true;
+  if (mem.tj_goal > 0) return true;
+  return false;
+}
+
+const ezCloud = (() => {
+  let activeUid = null;
+  let activeEmail = '';
+  let unsubs = [];
+  let tradeHashes = new Map();
+  let noteHashes = new Map();
+  let stateHashes = new Map();
+  let knownCreatedAt = new Map();
+  let cloudTradesMap = new Map();
+  let cloudNotesMap = new Map();
+  let cloudBucketsMap = new Map();
+  let timers = { trades: 0, notes: 0, workspace: 0, settings: 0, background: 0, extras: 0 };
+  let startToken = 0;
+  let startPromise = null;
+  let readyForWrites = false;
+  let writeChain = Promise.resolve();
+  let pendingSnapshotTimer = 0;
+
+  const cloudSyncKey = (uid) => `ez_cloud_synced__u_${String(uid).replace(/[^a-zA-Z0-9_\-]/g, '_')}`;
+
+  function clearTimers() {
+    Object.keys(timers).forEach((k) => {
+      if (timers[k]) {
+        clearTimeout(timers[k]);
+        timers[k] = 0;
+      }
+    });
+    if (pendingSnapshotTimer) {
+      clearTimeout(pendingSnapshotTimer);
+      pendingSnapshotTimer = 0;
+    }
+  }
+
+  function clearListeners() {
+    unsubs.forEach((fn) => {
+      try {
+        fn();
+      } catch {
+        // ignore unsubscribe errors
+      }
+    });
+    unsubs = [];
+  }
+
+  function resetTracking() {
+    clearTimers();
+    clearListeners();
+    activeUid = null;
+    activeEmail = '';
+    startPromise = null;
+    readyForWrites = false;
+    tradeHashes.clear();
+    noteHashes.clear();
+    stateHashes.clear();
+    knownCreatedAt.clear();
+    cloudTradesMap.clear();
+    cloudNotesMap.clear();
+    cloudBucketsMap.clear();
+  }
+
+  function setStatus(ok, msg) {
+    try {
+      window.__ezSetSyncStatus?.(ok, msg);
+    } catch {
+      // ignore
+    }
+  }
+
+  function enqueueWrite(fn) {
+    const run = writeChain.then(fn, fn);
+    writeChain = run.catch(() => undefined);
+    return run;
+  }
+
+  async function upsertDoc(docRef, path, fullData, updateFields) {
+    const hasExisting = knownCreatedAt.has(path);
+    if (hasExisting) {
+      try {
+        await updateDoc(docRef, { ...updateFields, updatedAt: serverTimestamp() });
+        return;
+      } catch (err) {
+        if (err && err.code === 'not-found') {
+          knownCreatedAt.delete(path);
+        } else {
+          handleFirestoreError(err, OperationType.UPDATE, path);
+        }
+      }
+    }
+
+    // Create or recover existing createdAt if created on another device first
+    let existingSnap;
+    try {
+      existingSnap = await getDoc(docRef);
+    } catch (err) {
+      handleFirestoreError(err, OperationType.GET, path);
+    }
+
+    try {
+      if (existingSnap.exists()) {
+        const existingData = existingSnap.data();
+        if (existingData && existingData.createdAt) {
+          knownCreatedAt.set(path, existingData.createdAt);
+        }
+        await updateDoc(docRef, { ...updateFields, updatedAt: serverTimestamp() });
+      } else {
+        await setDoc(docRef, {
+          ...fullData,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        knownCreatedAt.set(path, true);
+      }
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, path);
+    }
+  }
+
+  async function ensureUserProfile(user) {
+    const uid = user.uid;
+    const path = `users/${uid}`;
+    const ref = doc(db, 'users', uid);
+    const email = strClamp(user.email || '', 254);
+    const displayName = strClamp(user.displayName || '', 120);
+    await upsertDoc(
+      ref,
+      path,
+      { uid, email, displayName },
+      { email, displayName }
+    );
+  }
+
+  async function syncTradesNow(uid) {
+    if (!uid || uid !== activeUid || !readyForWrites) return;
+    const snap = window.__ezGetScopeSnapshot?.();
+    if (!snap || !snap.mem) return;
+    const rawTrades = Array.isArray(snap.mem.tj_t) ? snap.mem.tj_t : [];
+    const nextMap = new Map();
+    const nextHashes = new Map();
+    for (const raw of rawTrades) {
+      if (!raw || String(raw.id).startsWith('demo')) continue;
+      const docObj = await fitTradeDoc(raw, uid);
+      nextMap.set(docObj.id, docObj);
+      nextHashes.set(docObj.id, JSON.stringify(docObj));
+    }
+
+    const toWrite = [];
+    for (const [id, hash] of nextHashes.entries()) {
+      if (tradeHashes.get(id) !== hash) {
+        toWrite.push(nextMap.get(id));
+      }
+    }
+    const toDelete = [];
+    for (const oldId of tradeHashes.keys()) {
+      if (!nextHashes.has(oldId)) {
+        toDelete.push(oldId);
+      }
+    }
+    if (!toWrite.length && !toDelete.length) return;
+
+    setStatus(true, 'Syncing…');
+    for (const tr of toWrite) {
+      if (uid !== activeUid) return;
+      const path = `users/${uid}/trades/${tr.id}`;
+      const { uid: _u, id: _i, ...updatable } = tr;
+      await upsertDoc(doc(db, 'users', uid, 'trades', tr.id), path, tr, updatable);
+      tradeHashes.set(tr.id, nextHashes.get(tr.id));
+      cloudTradesMap.set(tr.id, tr);
+    }
+    for (const delId of toDelete) {
+      if (uid !== activeUid) return;
+      const path = `users/${uid}/trades/${delId}`;
+      try {
+        await deleteDoc(doc(db, 'users', uid, 'trades', delId));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, path);
+      }
+      tradeHashes.delete(delId);
+      knownCreatedAt.delete(path);
+      cloudTradesMap.delete(delId);
+    }
+    if (uid === activeUid) {
+      setStatus(true, activeEmail ? `Synced to ${activeEmail}` : 'Cloud synced');
+    }
+  }
+
+  async function syncNotesNow(uid) {
+    if (!uid || uid !== activeUid || !readyForWrites) return;
+    const snap = window.__ezGetScopeSnapshot?.();
+    if (!snap || !snap.mem) return;
+    const rawNotes = Array.isArray(snap.mem.tj_n) ? snap.mem.tj_n : [];
+    const nextMap = new Map();
+    const nextHashes = new Map();
+    for (const raw of rawNotes) {
+      if (!raw) continue;
+      const docObj = normalizeNoteDoc(raw, uid);
+      nextMap.set(docObj.id, docObj);
+      nextHashes.set(docObj.id, JSON.stringify(docObj));
+    }
+
+    const toWrite = [];
+    for (const [id, hash] of nextHashes.entries()) {
+      if (noteHashes.get(id) !== hash) {
+        toWrite.push(nextMap.get(id));
+      }
+    }
+    const toDelete = [];
+    for (const oldId of noteHashes.keys()) {
+      if (!nextHashes.has(oldId)) {
+        toDelete.push(oldId);
+      }
+    }
+    if (!toWrite.length && !toDelete.length) return;
+
+    setStatus(true, 'Syncing…');
+    for (const nt of toWrite) {
+      if (uid !== activeUid) return;
+      const path = `users/${uid}/notes/${nt.id}`;
+      const { uid: _u, id: _i, ...updatable } = nt;
+      await upsertDoc(doc(db, 'users', uid, 'notes', nt.id), path, nt, updatable);
+      noteHashes.set(nt.id, nextHashes.get(nt.id));
+      cloudNotesMap.set(nt.id, nt);
+    }
+    for (const delId of toDelete) {
+      if (uid !== activeUid) return;
+      const path = `users/${uid}/notes/${delId}`;
+      try {
+        await deleteDoc(doc(db, 'users', uid, 'notes', delId));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, path);
+      }
+      noteHashes.delete(delId);
+      knownCreatedAt.delete(path);
+      cloudNotesMap.delete(delId);
+    }
+    if (uid === activeUid) {
+      setStatus(true, activeEmail ? `Synced to ${activeEmail}` : 'Cloud synced');
+    }
+  }
+
+  async function syncBucketNow(uid, bucket) {
+    if (!uid || uid !== activeUid || !readyForWrites) return;
+    if (!['workspace', 'settings', 'background', 'extras'].includes(bucket)) return;
+    const snap = window.__ezGetScopeSnapshot?.();
+    if (!snap) return;
+    const buckets = extractStatePayloads(snap);
+    let payload = buckets[bucket] || {};
+
+    if (bucket === 'background' && payload.bg && typeof payload.bg.img === 'string') {
+      if (JSON.stringify(payload).length > 820000) {
+        payload = {
+          ...payload,
+          bg: { ...payload.bg, img: await shrinkDataUrl(payload.bg.img, 960, 0.58) },
+        };
+      }
+    }
+
+    const hash = JSON.stringify(payload);
+    if (stateHashes.get(bucket) === hash) return;
+    if (!Object.keys(payload).length && !stateHashes.has(bucket)) return;
+
+    const path = `users/${uid}/state/${bucket}`;
+    setStatus(true, 'Syncing…');
+    await upsertDoc(
+      doc(db, 'users', uid, 'state', bucket),
+      path,
+      { uid, id: bucket, payload },
+      { payload }
+    );
+    stateHashes.set(bucket, hash);
+    cloudBucketsMap.set(bucket, payload);
+    if (uid === activeUid) {
+      setStatus(true, activeEmail ? `Synced to ${activeEmail}` : 'Cloud synced');
+    }
+  }
+
+  function scheduleApplyFromListeners(uid) {
+    if (pendingSnapshotTimer) clearTimeout(pendingSnapshotTimer);
+    pendingSnapshotTimer = setTimeout(() => {
+      pendingSnapshotTimer = 0;
+      if (uid !== activeUid) return;
+      const scope = `u_${String(uid).replace(/[^A-Za-z0-9_-]/g, '_')}`;
+      const bucketsObj = {
+        workspace: cloudBucketsMap.get('workspace') || {},
+        settings: cloudBucketsMap.get('settings') || {},
+        background: cloudBucketsMap.get('background') || {},
+        extras: cloudBucketsMap.get('extras') || {},
+      };
+      const snap = buildSnapFromCloud(
+        scope,
+        [...cloudTradesMap.values()],
+        [...cloudNotesMap.values()],
+        bucketsObj
+      );
+      window.__ezApplyCloudSnapshot?.(snap, { preserveView: true });
+    }, 120);
+  }
+
+  function attachListeners(uid) {
+    clearListeners();
+    const tradesPath = `users/${uid}/trades`;
+    const notesPath = `users/${uid}/notes`;
+    const statePath = `users/${uid}/state`;
+
+    const qTrades = query(collection(db, tradesPath), where('uid', '==', uid), limit(500));
+    const qNotes = query(collection(db, notesPath), where('uid', '==', uid), limit(300));
+    const qState = query(collection(db, statePath), where('uid', '==', uid), limit(10));
+
+    let initTrades = true;
+    let initNotes = true;
+    let initState = true;
+
+    const u1 = onSnapshot(
+      qTrades,
+      (qs) => {
+        if (uid !== activeUid) return;
+        if (initTrades) {
+          initTrades = false;
+          return;
+        }
+        if (qs.metadata.hasPendingWrites) return;
+        let changed = false;
+        qs.docChanges().forEach((ch) => {
+          const id = ch.doc.id;
+          const p = `${tradesPath}/${id}`;
+          if (ch.type === 'removed') {
+            if (cloudTradesMap.has(id)) {
+              cloudTradesMap.delete(id);
+              tradeHashes.delete(id);
+              knownCreatedAt.delete(p);
+              changed = true;
+            }
+          } else {
+            const raw = ch.doc.data();
+            if (raw.createdAt) knownCreatedAt.set(p, raw.createdAt);
+            const norm = normalizeTradeDoc(raw, uid);
+            const h = JSON.stringify(norm);
+            if (tradeHashes.get(id) !== h) {
+              tradeHashes.set(id, h);
+              cloudTradesMap.set(id, norm);
+              changed = true;
+            }
+          }
+        });
+        if (changed) scheduleApplyFromListeners(uid);
+      },
+      (err) => {
+        handleFirestoreError(err, OperationType.LIST, tradesPath);
+      }
+    );
+
+    const u2 = onSnapshot(
+      qNotes,
+      (qs) => {
+        if (uid !== activeUid) return;
+        if (initNotes) {
+          initNotes = false;
+          return;
+        }
+        if (qs.metadata.hasPendingWrites) return;
+        let changed = false;
+        qs.docChanges().forEach((ch) => {
+          const id = ch.doc.id;
+          const p = `${notesPath}/${id}`;
+          if (ch.type === 'removed') {
+            if (cloudNotesMap.has(id)) {
+              cloudNotesMap.delete(id);
+              noteHashes.delete(id);
+              knownCreatedAt.delete(p);
+              changed = true;
+            }
+          } else {
+            const raw = ch.doc.data();
+            if (raw.createdAt) knownCreatedAt.set(p, raw.createdAt);
+            const norm = normalizeNoteDoc(raw, uid);
+            const h = JSON.stringify(norm);
+            if (noteHashes.get(id) !== h) {
+              noteHashes.set(id, h);
+              cloudNotesMap.set(id, norm);
+              changed = true;
+            }
+          }
+        });
+        if (changed) scheduleApplyFromListeners(uid);
+      },
+      (err) => {
+        handleFirestoreError(err, OperationType.LIST, notesPath);
+      }
+    );
+
+    const u3 = onSnapshot(
+      qState,
+      (qs) => {
+        if (uid !== activeUid) return;
+        if (initState) {
+          initState = false;
+          return;
+        }
+        if (qs.metadata.hasPendingWrites) return;
+        let changed = false;
+        qs.docChanges().forEach((ch) => {
+          const id = ch.doc.id;
+          const p = `${statePath}/${id}`;
+          if (ch.type === 'removed') {
+            if (cloudBucketsMap.has(id)) {
+              cloudBucketsMap.delete(id);
+              stateHashes.delete(id);
+              knownCreatedAt.delete(p);
+              changed = true;
+            }
+          } else {
+            const raw = ch.doc.data();
+            if (raw.createdAt) knownCreatedAt.set(p, raw.createdAt);
+            const payload = raw.payload && typeof raw.payload === 'object' ? raw.payload : {};
+            const h = JSON.stringify(payload);
+            if (stateHashes.get(id) !== h) {
+              stateHashes.set(id, h);
+              cloudBucketsMap.set(id, payload);
+              changed = true;
+            }
+          }
+        });
+        if (changed) scheduleApplyFromListeners(uid);
+      },
+      (err) => {
+        handleFirestoreError(err, OperationType.LIST, statePath);
+      }
+    );
+
+    unsubs = [u1, u2, u3];
+  }
+
+  async function startForUser(user) {
+    if (!user || !user.uid || !user.emailVerified) {
+      resetTracking();
+      return;
+    }
+    const uid = user.uid;
+    if (activeUid === uid && readyForWrites) return;
+
+    const myToken = ++startToken;
+    resetTracking();
+    activeUid = uid;
+    activeEmail = user.email || '';
+    setStatus(true, 'Loading cloud data…');
+
+    try {
+      const tokenRes = await user.getIdTokenResult().catch(() => null);
+      if (!tokenRes?.claims?.email_verified) {
+        await user.reload().catch(() => undefined);
+        await user.getIdToken(true);
+      }
+      if (myToken !== startToken || activeUid !== uid) return;
+
+      await ensureUserProfile(user);
+      if (myToken !== startToken || activeUid !== uid) return;
+
+      const tradesPath = `users/${uid}/trades`;
+      const notesPath = `users/${uid}/notes`;
+      const statePath = `users/${uid}/state`;
+
+      const [trSnap, ntSnap, stSnap] = await Promise.all([
+        getDocs(query(collection(db, tradesPath), where('uid', '==', uid), limit(500))).catch((err) =>
+          handleFirestoreError(err, OperationType.LIST, tradesPath)
+        ),
+        getDocs(query(collection(db, notesPath), where('uid', '==', uid), limit(300))).catch((err) =>
+          handleFirestoreError(err, OperationType.LIST, notesPath)
+        ),
+        getDocs(query(collection(db, statePath), where('uid', '==', uid), limit(10))).catch((err) =>
+          handleFirestoreError(err, OperationType.LIST, statePath)
+        ),
+      ]);
+
+      if (myToken !== startToken || activeUid !== uid) return;
+
+      const cloudTrades = [];
+      trSnap.forEach((d) => {
+        const raw = d.data();
+        const norm = normalizeTradeDoc(raw, uid);
+        cloudTrades.push(norm);
+        cloudTradesMap.set(norm.id, norm);
+        tradeHashes.set(norm.id, JSON.stringify(norm));
+        if (raw.createdAt) knownCreatedAt.set(`${tradesPath}/${norm.id}`, raw.createdAt);
+      });
+
+      const cloudNotes = [];
+      ntSnap.forEach((d) => {
+        const raw = d.data();
+        const norm = normalizeNoteDoc(raw, uid);
+        cloudNotes.push(norm);
+        cloudNotesMap.set(norm.id, norm);
+        noteHashes.set(norm.id, JSON.stringify(norm));
+        if (raw.createdAt) knownCreatedAt.set(`${notesPath}/${norm.id}`, raw.createdAt);
+      });
+
+      const cloudBuckets = {};
+      stSnap.forEach((d) => {
+        const raw = d.data();
+        const payload = raw.payload && typeof raw.payload === 'object' ? raw.payload : {};
+        cloudBuckets[d.id] = payload;
+        cloudBucketsMap.set(d.id, payload);
+        stateHashes.set(d.id, JSON.stringify(payload));
+        if (raw.createdAt) knownCreatedAt.set(`${statePath}/${d.id}`, raw.createdAt);
+      });
+
+      const localSnap = window.__ezGetScopeSnapshot?.();
+      const hasCloudData =
+        cloudTrades.length > 0 || cloudNotes.length > 0 || Object.keys(cloudBuckets).length > 0;
+      const alreadySyncedDevice = (() => {
+        try {
+          return localStorage.getItem(cloudSyncKey(uid)) === '1';
+        } catch {
+          return false;
+        }
+      })();
+      const hasLocalData = hasMeaningfulLocalData(localSnap);
+
+      readyForWrites = true;
+
+      if (!hasCloudData && hasLocalData) {
+        // First time cloud setup with existing local data: push local to Firestore
+        await enqueueWrite(async () => {
+          await syncTradesNow(uid);
+          await syncNotesNow(uid);
+          await syncBucketNow(uid, 'workspace');
+          await syncBucketNow(uid, 'settings');
+          await syncBucketNow(uid, 'background');
+          await syncBucketNow(uid, 'extras');
+        });
+      } else if (hasCloudData && !alreadySyncedDevice && hasLocalData) {
+        // Merge non-destructively between unsynced local snapshot and cloud data
+        const merged = mergeSnapWithCloud(localSnap, cloudTrades, cloudNotes, cloudBuckets);
+        window.__ezApplyCloudSnapshot?.(merged, { preserveView: false });
+        await enqueueWrite(async () => {
+          await syncTradesNow(uid);
+          await syncNotesNow(uid);
+          await syncBucketNow(uid, 'workspace');
+          await syncBucketNow(uid, 'settings');
+          await syncBucketNow(uid, 'background');
+          await syncBucketNow(uid, 'extras');
+        });
+      } else if (hasCloudData) {
+        // Authoritative cloud load (cross-platform sync)
+        const nextSnap = buildSnapFromCloud(
+          localSnap?.scope,
+          cloudTrades,
+          cloudNotes,
+          cloudBuckets
+        );
+        window.__ezApplyCloudSnapshot?.(nextSnap, { preserveView: false });
+      } else {
+        // Fresh user with empty local and empty cloud
+        setStatus(true, activeEmail ? `Synced to ${activeEmail}` : 'Cloud synced');
+      }
+
+      try {
+        localStorage.setItem(cloudSyncKey(uid), '1');
+      } catch {
+        // ignore
+      }
+
+      if (myToken === startToken && activeUid === uid) {
+        attachListeners(uid);
+        setStatus(true, activeEmail ? `Synced to ${activeEmail}` : 'Cloud synced');
+      }
+    } catch (err) {
+      console.warn('Cloud sync initialization error:', err);
+      if (uid === activeUid) {
+        readyForWrites = false;
+        setStatus(false, 'Offline · saved on device');
+      }
+    }
+  }
+
+  function sched(kind, fn, delayMs) {
+    if (!activeUid || !readyForWrites) return;
+    if (timers[kind]) clearTimeout(timers[kind]);
+    const uid = activeUid;
+    timers[kind] = setTimeout(() => {
+      timers[kind] = 0;
+      void enqueueWrite(() => fn(uid)).catch((err) => {
+        console.warn('Cloud write warning:', err);
+        if (uid === activeUid) setStatus(false, 'Sync error · saved on device');
+      });
+    }, delayMs);
+  }
+
+  async function flushBeforeSignOut() {
+    const uid = activeUid;
+    if (!uid || !readyForWrites) {
+      resetTracking();
+      return;
+    }
+    clearTimers();
+    try {
+      await enqueueWrite(async () => {
+        await syncTradesNow(uid);
+        await syncNotesNow(uid);
+        await syncBucketNow(uid, 'workspace');
+        await syncBucketNow(uid, 'settings');
+        await syncBucketNow(uid, 'background');
+        await syncBucketNow(uid, 'extras');
+      });
+    } catch {
+      // ignore flush error during sign-out
+    } finally {
+      resetTracking();
+    }
+  }
+
+  async function syncAllNow() {
+    const uid = activeUid;
+    if (!uid || !readyForWrites) return;
+    clearTimers();
+    await enqueueWrite(async () => {
+      await syncTradesNow(uid);
+      await syncNotesNow(uid);
+      await syncBucketNow(uid, 'workspace');
+      await syncBucketNow(uid, 'settings');
+      await syncBucketNow(uid, 'background');
+      await syncBucketNow(uid, 'extras');
+    });
+  }
+
+  return {
+    startForUser(user) {
+      if (!user || !user.uid || !user.emailVerified) {
+        resetTracking();
+        return Promise.resolve();
+      }
+      if (activeUid === user.uid && startPromise) return startPromise;
+      const p = startForUser(user).finally(() => {
+        if (startPromise === p) startPromise = null;
+      });
+      startPromise = p;
+      return p;
+    },
+    teardown: resetTracking,
+    flushBeforeSignOut,
+    syncAllNow,
+    onMemSet(k) {
+      if (!activeUid || !readyForWrites) return;
+      if (k === 'tj_t') {
+        sched('trades', syncTradesNow, 300);
+      } else if (k === 'tj_n') {
+        sched('notes', syncNotesNow, 650);
+      } else {
+        const bucket = KEY_TO_BUCKET[k];
+        if (bucket) sched(bucket, (u) => syncBucketNow(u, bucket), 1000);
+        if (k === 'tj_s') {
+          sched('background', (u) => syncBucketNow(u, 'background'), 1000);
+        }
+      }
+    },
+    onExtraSet(bucket = 'extras') {
+      if (!activeUid || !readyForWrites) return;
+      if (bucket === 'workspace') {
+        sched('workspace', (u) => syncBucketNow(u, 'workspace'), 1000);
+      } else {
+        sched('extras', (u) => syncBucketNow(u, 'extras'), 1000);
+      }
+    },
+  };
+})();
+
+window.__ezCloud = ezCloud;
+
 async function logout() {
   window.toggleNav?.(false);
   document.getElementById('qs')?.remove();
   document.getElementById('ck')?.remove();
+  await ezCloud.flushBeforeSignOut();
   setStayLoggedInPref(false);
   const stayInput = document.getElementById('ez-auth-stay');
   if (stayInput) stayInput.checked = false;
@@ -5106,6 +6612,7 @@ function initFirebaseAuth() {
       firstCheck = false;
       if (user) {
         isClearingStartupSession = true;
+        ezCloud.teardown();
         currentUser = null;
         window.__ezAuthUser = null;
         window.ezSwitchUserStorage?.(null);
@@ -5117,6 +6624,7 @@ function initFirebaseAuth() {
           isClearingStartupSession = false;
         }
       } else {
+        ezCloud.teardown();
         currentUser = null;
         window.__ezAuthUser = null;
         window.ezSwitchUserStorage?.(null);
@@ -5130,21 +6638,28 @@ function initFirebaseAuth() {
     if (user && !user.emailVerified) {
       const userEmail = user.email || '';
       setStayLoggedInPref(false);
+      pendingVerificationUser = user;
+      ezCloud.teardown();
       currentUser = null;
       window.__ezAuthUser = null;
       window.ezSwitchUserStorage?.(null);
       window.__ezAuthReady = true;
       window.__ezAuthResolve?.(null);
       syncLogoutButton();
-      void signOut(auth).catch(() => undefined);
-      showVerificationScreen(userEmail);
       firstCheck = false;
+      const sendRes = await sendVerificationForUser(user);
+      showVerificationScreen(userEmail, sendRes);
       return;
     }
 
     currentUser = user;
     window.__ezAuthUser = user;
     window.ezSwitchUserStorage?.(user ? user.uid : null);
+    if (user) {
+      await ezCloud.startForUser(user);
+    } else {
+      ezCloud.teardown();
+    }
     window.__ezAuthReady = true;
     window.__ezAuthResolve?.(user);
 

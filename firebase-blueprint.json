@@ -1,0 +1,315 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile storing the owner's email and display name.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address of the account owner.",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the account owner.",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "Trade": {
+      "title": "Trade",
+      "description": "A single logged trading journal entry with optional execution plan and screenshots.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the trade owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique trade identifier matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dt": {
+          "type": "string",
+          "description": "Local ISO-like trade date and time string.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "pair": {
+          "type": "string",
+          "description": "Traded instrument or ticker symbol.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "dir": {
+          "type": "string",
+          "enum": ["long", "short"],
+          "description": "Trade direction.",
+          "maxLength": 10
+        },
+        "entry": {
+          "type": "number",
+          "description": "Entry price."
+        },
+        "sl": {
+          "type": "number",
+          "description": "Optional stop loss price."
+        },
+        "tp": {
+          "type": "number",
+          "description": "Optional take profit price."
+        },
+        "exit": {
+          "type": "number",
+          "description": "Optional exit price."
+        },
+        "lot": {
+          "type": "number",
+          "description": "Optional position lot or unit size."
+        },
+        "res": {
+          "type": "string",
+          "enum": ["open", "win", "loss", "breakeven"],
+          "description": "Trade outcome status.",
+          "maxLength": 16
+        },
+        "why": {
+          "type": "string",
+          "description": "Reason the trade was taken.",
+          "maxLength": 10000
+        },
+        "learn": {
+          "type": "string",
+          "description": "Post-trade review notes.",
+          "maxLength": 10000
+        },
+        "setup": {
+          "type": "array",
+          "description": "Setup tag names applied to the trade."
+        },
+        "post": {
+          "type": "array",
+          "description": "Post-trade outcome tag names."
+        },
+        "emo": {
+          "type": "string",
+          "description": "Emotional state tag.",
+          "maxLength": 80
+        },
+        "grade": {
+          "type": "string",
+          "description": "Optional manual letter grade override.",
+          "maxLength": 10
+        },
+        "rate": {
+          "type": "number",
+          "description": "Numeric execution rating."
+        },
+        "pnl": {
+          "type": "number",
+          "description": "Net realized profit or loss."
+        },
+        "rr": {
+          "type": "number",
+          "description": "Planned risk-reward ratio."
+        },
+        "r": {
+          "type": "number",
+          "description": "Realized R-multiple."
+        },
+        "risk": {
+          "type": "number",
+          "description": "Monetary risk at stop loss."
+        },
+        "acct": {
+          "type": "string",
+          "description": "Associated trading account ID.",
+          "maxLength": 128
+        },
+        "strat": {
+          "type": "string",
+          "description": "Associated strategy ID.",
+          "maxLength": 128
+        },
+        "stratName": {
+          "type": "string",
+          "description": "Snapshot name of the strategy.",
+          "maxLength": 120
+        },
+        "plan": {
+          "type": "array",
+          "description": "Strategy checklist items and completion status."
+        },
+        "imgs": {
+          "type": "array",
+          "description": "Trade chart screenshots and kind labels."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the trade document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the trade document was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "id",
+        "dt",
+        "pair",
+        "dir",
+        "entry",
+        "res",
+        "why",
+        "learn",
+        "setup",
+        "post",
+        "emo",
+        "grade",
+        "rate",
+        "stratName",
+        "plan",
+        "imgs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "A user journal notebook note.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the note owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique note identifier matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Note title.",
+          "maxLength": 300
+        },
+        "body": {
+          "type": "string",
+          "description": "Note markdown or plain-text content.",
+          "maxLength": 80000
+        },
+        "ts": {
+          "type": "number",
+          "description": "Client creation epoch milliseconds."
+        },
+        "upd": {
+          "type": "number",
+          "description": "Client last updated epoch milliseconds."
+        },
+        "pin": {
+          "type": "boolean",
+          "description": "Whether the note is pinned."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the note was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the note was last updated."
+        }
+      },
+      "required": ["uid", "id", "title", "body", "ts", "upd", "pin", "createdAt", "updatedAt"]
+    },
+    "UserState": {
+      "title": "UserState",
+      "description": "Structured user state bucket (workspace, settings, background, or extras) stored as native Firestore maps and arrays.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the state owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "enum": ["workspace", "settings", "background", "extras"],
+          "description": "Bucket identifier matching the document ID.",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "payload": {
+          "type": "object",
+          "description": "Native Firestore map containing the state bucket fields."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the state bucket was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the state bucket was last updated."
+        }
+      },
+      "required": ["uid", "id", "payload", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only private user profile keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/trades/{tradeId}": {
+      "schema": { "$ref": "#/entities/Trade" },
+      "description": "Individual trades owned by userId."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/Note" },
+      "description": "Individual notebook notes owned by userId."
+    },
+    "/users/{userId}/state/{stateId}": {
+      "schema": { "$ref": "#/entities/UserState" },
+      "description": "User workspace, settings, background, and extras buckets owned by userId."
+    }
+  }
+}
