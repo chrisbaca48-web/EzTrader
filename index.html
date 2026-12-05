@@ -1462,7 +1462,7 @@ else{[...n.querySelectorAll('button')].forEach((b,i)=>{djBindBtn(b,labels[i]);if
 if(window.DJO){try{DJO.disconnect()}catch(e){}window.DJO=null}
 const fc=[...m.children].find(e=>e.id!=='sess')||m.firstElementChild;
 if(fc){fc.insertAdjacentElement('beforebegin',sp);sp.insertAdjacentElement('afterend',n)}else{m.prepend(sp,n)}
-const head=m.querySelector(':scope>.row');if(head&&n.nextElementSibling!==head)n.after(head);const hero=m.querySelector(':scope>.hero');if(hero&&head&&head.nextElementSibling!==hero)head.after(hero);
+const head=m.querySelector(':scope>.row');if(head&&n.nextElementSibling!==head)n.after(head);
 if(typeof prevLeft==='number'&&prevLeft>0)n.scrollLeft=prevLeft;
 djPos(true)}
 let __djH='';
@@ -1636,56 +1636,251 @@ let PKT=null;
 function packDash(){
   try{
     const m=document.getElementById('main');
-    if(!['dash','settings','acct','strat','new','calc'].includes(view)||!m||m.querySelector(':scope>.mrow'))return;
-    {const djs=m.querySelector(':scope>#djs'),djn=m.querySelector(':scope>#djn'),hero=m.querySelector(':scope>.hero'),head=m.querySelector(':scope>.row');
-     if(djs&&djn){const first=[...m.children].find(e=>e.id!=='sess');if(first&&first!==djs)first.before(djs,djn)}
-     if(djn&&head)djn.after(head);if(hero&&head)head.after(hero)}
-    if(getComputedStyle(m).gridTemplateColumns.split(' ').length<2)return;
-    const mw=m.getBoundingClientRect().width;
-    const info=[...m.children].map((e,k)=>{const r=e.getBoundingClientRect();return{e,k,y:Math.round(r.top+scrollY),x:Math.round(r.left),h:r.height,w:r.width}});
-    info.sort((p,q)=>(p.y-q.y)||(p.x-q.x)||(p.k-q.k));
-    const half=o=>o.e.classList.contains('card')&&!o.e.querySelector('.hy')&&o.h>0&&(view==='dash'?o.w<mw*.75:o.h<700);
-    const out=[];let run=[];
-    const mkCol=its=>{const c=document.createElement('div');c.className='mcol';its.forEach(o=>c.append(o.e));return c};
-    const layDash=its=>{
-      if(!its.length)return;
-      if(its.length===1){its[0].e.classList.add('mfull');out.push(its[0].e);return}
-      const n=its.length;let best=-1,bd=1e9;
-      if(n<=14){for(let m=1;m<(1<<n)-1;m++){if(m&1)continue;let a=0,b=0;for(let i=0;i<n;i++)(m>>i&1)?(b+=its[i].h):(a+=its[i].h);const d=Math.abs(a-b);if(d<bd-0.5){bd=d;best=m}}}
-      else{let a=0,b=0,m=0;its.forEach((o,i)=>{if(a<=b)a+=o.h;else{b+=o.h;m|=1<<i}});best=m;bd=Math.abs(a-b)}
-      if(bd>150){let ti=0;its.forEach((o,i)=>{if(o.h>its[ti].h)ti=i});const T=its[ti],rest=its.filter((_,i)=>i!==ti);layDash(rest);T.e.classList.add('mfull');out.push(T.e);return}
-      const A=[],B=[];its.forEach((o,i)=>((best>>i&1)?B:A).push(o));
-      const w=document.createElement('div');w.className='mrow';w.append(mkCol(A),mkCol(B));out.push(w);
-    };
-    const flush=()=>{
-      if(view==='dash'){const vis=run.filter(o=>o.h>0);run.filter(o=>!(o.h>0)).forEach(o=>out.push(o.e));layDash(vis);run=[];return}
-      const rest=run.slice(),dash=view==='dash',TH=dash?140:150;
-      while(rest.length){
-        const A=rest.shift();
-        let bi=-1,bd=1e9;
-        for(let i=0;i<Math.min(dash?6:4,rest.length);i++){const d=Math.abs(rest[i].h-A.h);if(d<bd){bd=d;bi=i}}
-        let st=null,sd=1e9;
-        if(!dash){for(let i=0;i<Math.min(4,rest.length);i++){const T=rest[i];if(T.h<A.h+120)continue;
-          for(let j=0;j<Math.min(4,rest.length);j++){if(j===i)continue;const d=Math.abs(A.h+rest[j].h+14-T.h);if(d<sd){sd=d;st=[i,j]}}}}
-        if(st&&sd<=TH&&sd<bd*.6){
-          const T=rest[st[0]],C=rest[st[1]];rest.splice(Math.max(st[0],st[1]),1);rest.splice(Math.min(st[0],st[1]),1);
-          const w=document.createElement('div');w.className='mrow';const sk=document.createElement('div');sk.className='mstack';sk.append(A.e,C.e);w.append(T.e,sk);out.push(w);continue;
+    const VIEWS=['dash','insights','acct','strat','new','calc','settings','news','note','journal'];
+    if(!VIEWS.includes(view)||!m||m.querySelector(':scope>.mrow'))return;
+    const vis=e=>!!(e&&e.isConnected&&getComputedStyle(e).display!=='none');
+    const packContainer=(root,cfg)=>{
+      if(!root||root.querySelector(':scope>.mrow'))return;
+      const kids=[...root.children],taken=new Set(),out=[];
+      const txt=e=>(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,160);
+      const find=(sel,test)=>{
+        for(const e of kids){
+          if(taken.has(e))continue;
+          if(sel&&!(e.matches&&e.matches(sel)))continue;
+          if(typeof test==='function'){if(!test(e))continue}
+          else if(test instanceof RegExp){if(!test.test(txt(e)))continue}
+          return e;
         }
-        if(bi<0||bd>TH){A.e.classList.add('mfull');out.push(A.e);continue}
-        const B=rest.splice(bi,1)[0];
-        const w=document.createElement('div');w.className='mrow';w.append(A.e,B.e);out.push(w);
-      }
-      run=[];
+        return null;
+      };
+      const byId=id=>kids.find(e=>!taken.has(e)&&e.id===id)||null;
+      const full=e=>{if(!e||taken.has(e))return;taken.add(e);e.classList.add('mfull');out.push(e)};
+      const pair=(a,b)=>{
+        const va=a&&vis(a),vb=b&&vis(b);
+        if(va&&vb){
+          taken.add(a);taken.add(b);
+          a.classList.remove('mfull');b.classList.remove('mfull');
+          const w=document.createElement('div');w.className='mrow';w.append(a,b);out.push(w);
+        }else{
+          if(a)full(a);
+          if(b)full(b);
+        }
+      };
+      const cols=(la,ra)=>{
+        const L=(la||[]).filter(e=>e&&!taken.has(e)),R=(ra||[]).filter(e=>e&&!taken.has(e));
+        L.forEach(e=>taken.add(e));R.forEach(e=>taken.add(e));
+        const vL=L.filter(vis),vR=R.filter(vis);
+        if(vL.length&&vR.length){
+          const c1=document.createElement('div');c1.className='mcol';L.forEach(e=>{e.classList.remove('mfull');c1.append(e)});
+          const c2=document.createElement('div');c2.className='mcol';R.forEach(e=>{e.classList.remove('mfull');c2.append(e)});
+          const w=document.createElement('div');w.className='mrow';w.append(c1,c2);out.push(w);
+        }else{
+          [...L,...R].forEach(e=>{e.classList.add('mfull');out.push(e)});
+        }
+      };
+      cfg({kids,taken,find,byId,full,pair,cols,out});
+      kids.forEach(e=>{if(!taken.has(e))full(e)});
+      out.forEach(e=>root.appendChild(e));
     };
-    info.forEach(o=>{if(half(o))run.push(o);else{flush();out.push(o.e)}});
-    flush();
-    out.forEach(e=>m.appendChild(e));
+
+    if(view==='dash'){
+      if(m.querySelector('.wl'))return;
+      packContainer(m,({kids,taken,find,byId,full,pair})=>{
+        full(byId('sess'));
+        full(byId('djs'));
+        full(byId('djn'));
+        full(find('.row',e=>!!e.querySelector('h2')));
+        full(byId('rail'));
+        full(byId('ezb'));
+        full(find('.nm'));
+        full(find('.hero')||find('.card.stat'));
+        full(byId('obx'));
+        full(byId('wrb'));
+        full(byId('rvb'));
+        full(find('.strip'));
+        pair(byId('tgr'),find('.card.bgoal'));
+        pair(find('.card.bbrief'),find('.card',/DISCIPLINE/));
+        pair(find('details.rl'),find('.card.pp',/Challenge pass odds/i));
+        pair(find('.card',/^\s*Week in review/i),byId('z2rad'));
+        pair(find('.card',/Edge finder/i),find('.card',/What your mistakes cost/i));
+        pair(find('.card.blb'),byId('z2rec'));
+        pair(find('.card.ezx',/^\s*Streaks & records/i),find('.card.ezx',/Daily trade limit/i));
+        pair(byId('z2db'),find('.card',/When you make/i));
+        full(find('.card',/^\s*Equity curve/i));
+        full(find('.card',/^\s*(January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d/));
+        full(find('.card',/Last 12 months/i));
+        const ach=find('.card',/^\s*Achievements/i);
+        kids.forEach(e=>{if(!taken.has(e)&&e!==ach)full(e)});
+        full(ach);
+      });
+      return;
+    }
+
+    if(view==='insights'){
+      packContainer(m,({find,byId,full,pair})=>{
+        full(byId('sess'));
+        full(find('h2'));
+        full(find('.row'));
+        const empty=find('.card.ezx',/^No trades yet/i);
+        if(empty){full(empty);return}
+        pair(find('.card.ezs'),find('.card.ezx',/^Pace & projection/i));
+        full(find('.kp'));
+        pair(find('.card.ezx',/^Equity & drawdown/i),find('.card.ezx',/^Rolling win rate/i));
+        pair(find('.card.ezx',/^R-multiple distribution/i),find('.card.ezx',/^Long vs short/i));
+        pair(byId('z2in2'),byId('z2in3'));
+        pair(byId('z2in'),byId('z2in4'));
+        full(find('.card.ezx',/^Edge report/i));
+      });
+      return;
+    }
+
+    if(view==='acct'){
+      const h2=m.querySelector(':scope>h2'),imp=m.querySelector(':scope>#impb');
+      if(h2&&imp){
+        const w=document.createElement('div');w.className='row mfull';
+        w.style.cssText='justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px';
+        h2.style.margin='0';imp.style.margin='0';
+        h2.replaceWith(w);w.append(h2,imp);
+      }
+      packContainer(m,({kids,taken,find,byId,full,cols})=>{
+        full(byId('sess'));
+        full(find('.row',e=>!!e.querySelector('h2'))||find('h2'));
+        full(find('.acl'));
+        const ov=kids.find(e=>!taken.has(e)&&e.matches('.card')&&!e.id&&!/^\s*(Rules|Live status)/i.test((e.textContent||'').trim()));
+        const rl=find('.card',/^\s*Rules/i);
+        const ls=find('.card',/^\s*Live status/i);
+        const dl=byId('z2dl');
+        const pay=byId('z2pay');
+        cols([ov,rl],[ls,dl,pay]);
+        full(byId('z2cmp'));
+        full(byId('ac_new'));
+        const delRow=find('.row',e=>!!e.querySelector('button[onclick*="delAcct"]'));
+        kids.forEach(e=>{if(!taken.has(e)&&e!==delRow)full(e)});
+        full(delRow);
+      });
+      return;
+    }
+
+    if(view==='strat'){
+      packContainer(m,({find,byId,full,pair})=>{
+        full(byId('sess'));
+        full(find('h2'));
+        pair(find('.card',/^\s*Your strategies/i),find('.card',/^\s*Rules for/i));
+        full(find('details.pbd'));
+        full(byId('z2sc'));
+        pair(byId('ezs'),byId('z2ad'));
+        pair(find('.card.ezx',/^Setup expectancy/i),find('.card.ezx',/^Best & worst combos/i));
+      });
+      return;
+    }
+
+    if(view==='new'){
+      packContainer(m,({kids,taken,find,byId,full,pair})=>{
+        full(byId('sess'));
+        full(find('h2'));
+        full(find('.bq'));
+        full(find('.ezw'));
+        pair(find('.card',e=>!!e.querySelector('#f_dt,#f_pair,#out')),find('.card',/^\s*Setup type/i));
+        pair(find('.card',/^\s*Trading plan checklist/i),find('.card',e=>!!e.querySelector('#fg_box')));
+        pair(find('.card',e=>!!e.querySelector('#f_why')),find('.card',e=>!!e.querySelector('#dz')));
+        const act=find('.row',e=>!!e.querySelector('button[onclick*="submitTrade"]'));
+        kids.forEach(e=>{if(!taken.has(e)&&e!==act)full(e)});
+        full(act);
+      });
+      return;
+    }
+
+    if(view==='calc'){
+      packContainer(m,({find,byId,full,pair})=>{
+        full(byId('sess'));
+        full(find('h2'));
+        pair(find('.card',e=>!!e.querySelector('#c_bal')),find('.card.ezx',/^Scale-out ladder/i));
+        pair(byId('z2cb'),find('.card.ezx',/^Losing-streak survival/i));
+        full(byId('z2cc'));
+      });
+      return;
+    }
+
+    if(view==='settings'){
+      packContainer(m,({kids,taken,find,byId,full,pair,cols})=>{
+        full(byId('sess'));
+        full(byId('setiob')||find('h2'));
+        pair(byId('bk_card'),byId('z2se'));
+        cols([find('.card',/^\s*Time zone/i)],[find('.card.ezx',/^Daily trade limit/i),find('.card.ezx',/^Browser tab/i)]);
+        pair(find('.card',/^\s*Custom instruments/i),find('.card',/^\s*Tab order/i));
+        const appSd=find('details.sdd',/^\s*Appearance/i);
+        const uiWrap=byId('uipanel');
+        full(appSd);
+        full(uiWrap);
+        const saveRow=find('.row',e=>!!e.querySelector('button[onclick*="saveSettings"]'));
+        kids.forEach(e=>{if(!taken.has(e)&&e!==saveRow)full(e)});
+        full(saveRow);
+        if(appSd){
+          packContainer(appSd,({find:f2,full:fl2,pair:p2})=>{
+            fl2(f2('summary'));
+            p2(f2('.card',/^\s*Mode & presets/i),f2('.card',/^\s*Colors/i));
+            p2(f2('.card',/^\s*Setup tags/i),f2('.card',/^\s*Emotion tags/i));
+            p2(f2('.card',/^\s*After-trade tags/i),f2('.card',/^\s*New Trade button/i));
+            fl2(f2('.card',/^\s*Background designs/i));
+          });
+        }
+        const uiSd=uiWrap&&uiWrap.querySelector(':scope>details.sdd');
+        if(uiSd){
+          packContainer(uiSd,({find:f2,full:fl2,pair:p2})=>{
+            fl2(f2('summary'));
+            fl2(f2('.card',/^\s*Theme generator/i));
+            p2(f2('.card',/^\s*Typography/i),f2('.card',/^\s*Shape & spacing/i));
+            p2(f2('.card',/^\s*Cards & effects/i),f2('.card',/^\s*Borders, muted text/i));
+            p2(f2('.card',/^\s*More colors/i),f2('.card',/^\s*Background builder/i));
+            fl2(f2('.card',/^\s*Show \/ hide parts/i));
+            fl2(f2('.row'));
+          });
+        }
+      });
+      return;
+    }
+
+    if(view==='news'){
+      packContainer(m,({kids,taken,find,byId,full,pair})=>{
+        full(byId('sess'));
+        full(find('h2'));
+        full(byId('ezev'));
+        full(find('.card',e=>!!e.querySelector('#nw_q')));
+        const wl=byId('z2wlc'),ssn=byId('z2ssn'),ev=find('.card.ezx',/^Event risk planner/i),sp=find('.card.ezx',/^Session playbook/i),ec=byId('ecw');
+        const mainCards=new Set([wl,ssn,ev,sp,ec].filter(Boolean));
+        kids.forEach(e=>{if(!taken.has(e)&&!mainCards.has(e))full(e)});
+        pair(wl,ssn);
+        pair(ev,sp);
+        full(ec);
+      });
+      return;
+    }
+
+    if(view==='note'){
+      packContainer(m,({find,byId,full,pair})=>{
+        full(byId('sess'));
+        full(find('.row',e=>!!e.querySelector('h2')));
+        full(find('.bpr'));
+        full(find('.nbg'));
+        pair(find('.card.ezx',/^Pre-market checklist/i),find('.card.ezx',/^Daily mood/i));
+      });
+      return;
+    }
+
+    if(view==='journal'){
+      packContainer(m,({kids,find,full,pair})=>{
+        const jc=find('.card.ezx',/^Journal completeness/i),tb=find('.card.ezx',/^Top & bottom trades/i);
+        if(!jc&&!tb){kids.forEach(e=>full(e));return}
+        kids.forEach(e=>{if(e!==jc&&e!==tb)full(e)});
+        pair(jc,tb);
+      });
+    }
   }catch(e){}
 }
-try{matchMedia('(min-width:1000px)').addEventListener('change',()=>{try{render()}catch(e){}})}catch(e){}
 function schedPack(){if(window.__ezDeferPack)return;clearTimeout(PKT);try{packDash()}catch(e){}}
 {const _r=render;render=function(){_r.apply(this,arguments);schedPack()}}
 {const _v=vDash;vDash=function(){_v.apply(this,arguments);schedPack()}}
+{const _n=vNote;vNote=function(){_n.apply(this,arguments);schedPack()}}
 /*==B-END==*/
 /*==HARDENING==*/
 // ===== Hardening: import sanitising, keyboard access, reliable saves =====
@@ -1900,10 +2095,7 @@ boot();
 .tag.chip.on{opacity:1;box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--text)}
 /* keep forms and tools at a readable width */
 body:not([data-view=dash]) #main{max-width:1240px;width:100%;margin-left:0;margin-right:0}
-body[data-view=settings] #main,body[data-view=acct] #main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;align-items:start}
-body[data-view=settings] #main>*,body[data-view=acct] #main>*{grid-column:1/-1;min-width:0}
-@media(max-width:900px){body[data-view=settings] #main,body[data-view=acct] #main{grid-template-columns:minmax(0,1fr)}}
-body[data-view=calc] #main>.card{max-width:860px}
+body[data-view=calc] #main>.card,body[data-view=new] #main>.card{max-width:none}
 /* date-time field no longer clipped */
 input[type=datetime-local]{font-size:12px;padding-right:4px;min-width:0}
 /* risk meter: one box, not two */
@@ -1911,13 +2103,16 @@ input[type=datetime-local]{font-size:12px;padding-right:4px;min-width:0}
 /* prebuilt strategy cards: buttons line up across the row */
 #main details div[style*="flex-direction:column"]>button{margin-top:auto;align-self:flex-start}
 
-.mrow{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch;margin-bottom:14px}
-.mrow>.card{grid-column:auto;margin:0;min-width:0}
+.mrow{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch;margin-bottom:16px;min-width:0}
+.mrow>*{grid-column:auto!important;margin:0!important;min-width:0}
+.mrow>details.rl:not([open]){align-content:center}
 .mfull{grid-column:1/-1!important}
-body[data-view=settings] #main>button,body[data-view=acct] #main>button,body[data-view=settings] #main>.s,body[data-view=acct] #main>.s{justify-self:start}
+.sdd>.mrow{margin-bottom:14px}
+.sdd>.mfull,.sdd>.card.mfull,.sdd>.row.mfull{margin:0 0 14px}
+.sdd>:last-child{margin-bottom:0!important}
+#uipanel{min-width:0}
 .mstack{display:grid;gap:14px;grid-template-rows:auto 1fr;min-width:0}.mstack>.card{margin:0}
 body[data-view=settings] #main>.sdd,body[data-view=acct] #main>.sdd{margin-bottom:14px}
-@media(max-width:900px){.mrow{grid-template-columns:minmax(0,1fr)}}
 body[data-view=dash] .bwk{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
 
 /* section chips sit above everything */
@@ -1926,13 +2121,6 @@ html #djn{position:relative;z-index:40}html #djn.fx{z-index:40!important}
 @media(max-width:720px){html #bbar button.plus{display:flex;align-items:center;justify-content:center;padding:0;gap:0}html #bbar button.plus svg{display:block;margin:0}}
 /* ---- unified page spacing: every view matches the dashboard ---- */
 body #main{max-width:1240px!important;width:100%;margin-left:auto!important;margin-right:auto!important}
-@media(min-width:1000px){
-body[data-view=strat] #main,body[data-view=new] #main,body[data-view=calc] #main,body[data-view=news] #main,body[data-view=note] #main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:start;grid-auto-flow:dense}
-body[data-view=strat] #main>*,body[data-view=new] #main>*,body[data-view=calc] #main>*,body[data-view=news] #main>*,body[data-view=note] #main>*{grid-column:1/-1;min-width:0}
-body[data-view=calc] #main>.card,body[data-view=new] #main>.card{max-width:none}
-body[data-view=settings] #main,body[data-view=acct] #main{column-gap:16px}
-body[data-view] #main{align-content:start}
-}
 body[data-view=journal] #main,body[data-view=acct] #main{max-width:1240px!important}
 /* account rail + mindset row: fill the width, tighter */
 html body[data-view=dash] .rail{display:flex;flex-wrap:wrap;gap:10px;overflow:visible;margin:0 0 10px}
@@ -1947,12 +2135,13 @@ html #obx>.row{margin:0!important;flex:1 1 auto;min-width:0}
 html #obx>.ob,html #obx>#rit,html #obx>.card{flex:1 1 100%;order:2}
 html #obx>.row{order:0}html #obx>#shr{order:1;margin:0;flex:none;padding:7px 14px;font-size:13px;margin-left:auto}
 
-/* dashboard: two even columns, no stretched gaps */
-.mcol{display:flex;flex-direction:column;gap:14px;min-width:0}
+/* stable column stacks */
+.mcol{display:flex;flex-direction:column;gap:14px;min-width:0;height:100%}
 html .mcol>*{margin:0!important}
 html .mcol>*:last-child{flex:1 1 auto}
-html .mrow>.mcol{align-self:stretch}
-@media(max-width:999px){html .mrow{display:flex;flex-direction:column}}
+.nbg>.card:has(#nb_body){display:flex;flex-direction:column}
+.nbg>.card>#nb_body{flex:1 1 auto}
+@media(max-width:999px){html .mrow{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}html .mcol{height:auto}html .mcol>*:last-child{flex:0 0 auto}}
 /* streak dots span the full width, oldest on the left */
 html .bflame{flex-wrap:wrap}
 html .bflame .bdots{flex:1 1 100%;margin:2px 0 0;justify-content:space-between}
@@ -2925,7 +3114,7 @@ new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{ensur
 .bk-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 html .bk-acts button{width:100%;margin:0!important;min-height:40px;height:40px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;box-sizing:border-box}
 .bk-acts .bk-undo{grid-column:1 / -1;color:#f59e0b;border-color:color-mix(in srgb,#f59e0b 45%,var(--line))}
-.bk-foot{border-top:1px solid var(--line);padding-top:14px;display:grid;grid-template-columns:minmax(180px,220px) minmax(0,1fr);gap:14px;align-items:center}
+.bk-foot{border-top:1px solid var(--line);padding-top:14px;margin-top:auto;display:grid;grid-template-columns:minmax(180px,220px) minmax(0,1fr);gap:14px;align-items:center}
 .bk-note{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
 @media(max-width:540px){.bk-foot{grid-template-columns:1fr;gap:10px}}
 @media(max-width:440px){.bk-acts{grid-template-columns:1fr}}
