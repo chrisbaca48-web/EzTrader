@@ -494,8 +494,8 @@ async function addFiles(fs){for(const f of fs){if(!f.type.startsWith('image/'))c
  imgs.push({url,kind:imgs.length?'exit':'setup'})}readForm();drawPv();try{if(window.renderFormGrade)renderFormGrade(calc(draft))}catch(e){}}
 async function submitTrade(){if(isDemo()&&!editId){try{showLanding()}catch(e){}return}readForm();const d=draft;if(!d.why||!d.why.trim())return alert('"Why I took this trade" is required.');if(!d.pair||!d.entry)return alert('Instrument and entry price are required.');
  const o=calc(d);let res=d.res;if(!res&&o.pnl!=null)res=Math.abs(o.pnl)<1e-9?'breakeven':o.pnl>0?'win':'loss';
- const old=T.find(x=>x.id===editId),st=curStrat(d.strat),rl=st?st.rules:[],plan=rl.length?rl.map((r,i)=>({t:r,ok:!!(d.checks||[])[i]})):(old&&old.plan||[]);const t={plan,strat:st?st.id:(old&&old.strat||null),stratName:st?st.name:(old&&old.stratName||''),id:editId||Date.now().toString(36),dt:d.dt,pair:d.pair.toUpperCase(),dir:d.dir,entry:+d.entry,sl:+d.sl||null,tp:+d.tp||null,exit:+d.exit||null,lot:+d.lot||null,res:res||'open',why:d.why,learn:d.learn||'',setup:asArr(d.setup),post:asArr(d.post),emo:d.emo||'',grade:d.grade||'',rate:d.rate||(old&&old.rate)||0,pnl:o.pnl??null,rr:o.rr??null,r:o.r??null,risk:o.risk??null,imgs,acct:d.acct||(old&&old.acct)||(DA&&DA!=='all'&&AC.list.find(x=>x.id===DA)?DA:AC.active)||(AC.list[0]||{}).id||null};
- await saveTrade(t);const aw=acctWarn(acctId(t));editId=null;draft={};imgs=[];go('journal');if(aw)toast(aw)}
+ const old=T.find(x=>x.id===editId),st=curStrat(d.strat),rl=st?st.rules:[],plan=rl.length?rl.map((r,i)=>({t:r,ok:!!(d.checks||[])[i]})):(old&&old.plan||[]);const t={plan,strat:st?st.id:(old&&old.strat||null),stratName:st?st.name:(old&&old.stratName||''),id:editId||Date.now().toString(36),dt:d.dt,pair:d.pair.toUpperCase(),dir:d.dir,entry:+d.entry,sl:+d.sl||null,tp:+d.tp||null,exit:+d.exit||null,lot:+d.lot||null,res:res||'open',why:d.why,learn:d.learn||'',rv:Boolean((old&&old.rv)||String(d.learn||'').trim()),setup:asArr(d.setup),post:asArr(d.post),emo:d.emo||'',grade:d.grade||'',rate:d.rate||(old&&old.rate)||0,pnl:o.pnl??null,rr:o.rr??null,r:o.r??null,risk:o.risk??null,imgs,acct:d.acct||(old&&old.acct)||(DA&&DA!=='all'&&AC.list.find(x=>x.id===DA)?DA:AC.active)||(AC.list[0]||{}).id||null};
+ await saveTrade(t);try{await flush()}catch(e){}const aw=acctWarn(acctId(t));editId=null;draft={};imgs=[];go('journal');if(aw)toast(aw)}
 async function closeAt(id,k){const o=T.find(x=>x.id===id);if(!o)return;const px=k==='tp'?o.tp:o.sl;if(!px)return toast('This trade has no '+(k==='tp'?'take profit':'stop loss')+' set.');const c=calc({...o,exit:px});const res=c.pnl!=null?(Math.abs(c.pnl)<1e-9?'breakeven':c.pnl>0?'win':'loss'):(k==='tp'?'win':'loss');const tag=k==='tp'?'Hit take profit':'Hit stop loss',post=asArr(o.post);if(S.tags&&S.tags.post&&tag in S.tags.post&&!post.includes(tag))post.push(tag);const t={...o,exit:px,res,pnl:c.pnl??null,r:c.r??null,post};await saveTrade(t);render();const aw=acctWarn(acctId(t));toast((k==='tp'?'Closed at take profit':'Closed at stop loss')+(t.pnl!=null?' \u00b7 '+money(t.pnl):''));if(aw)setTimeout(()=>toast(aw),1800)}
 function editTrade(id){const t=T.find(x=>x.id===id);draft={...t,keep:1};if(!curStrat(draft.strat))draft.strat=STR.active;draft.checks=planOf(draft.strat).map(r=>!!(t.plan||[]).find(x=>x.t===r&&x.ok));['entry','sl','tp','exit','lot'].forEach(k=>draft[k]=t[k]??'');imgs=[...(t.imgs||[])];editId=id;view='new';render()}
 function jAcct(){if(!AC.list.length)return null;return (AC.list.find(x=>x.id===DA)||AC.list.find(x=>x.id===AC.active)||AC.list[0]).id}
@@ -1290,7 +1290,7 @@ function nextMove(){const day=new Date(Date.now()-new Date().getTimezoneOffset()
  if(!STR.list.length)return ['♟','Write your plan','A three-rule checklist beats willpower. It takes a minute.','Create checklist',"go('strat')"];
  if(!td.length)return ['☀','Session not started','No trades yet today. Plan first, then log the trade the moment it closes.','＋ Quick log','quickLog()'];
  const p=td.reduce((s,t)=>s+t.pnl,0);return [p>=0?'🔥':'🧊',p>=0?'Protect the green':'Stay disciplined',td.length+' trade'+(td.length>1?'s':'')+' today, '+money(p)+'. '+(p>=0?'Give nothing back: A+ setups only.':'The next trade follows the plan, or you stop.'),'＋ Log next trade','quickLog()']}
-const _render8=render;render=function(){_render8();if(view!=='dash')return;const s=$('#sess');if(!s||$('.nm')||!AC.list.length)return;const n=nextMove();s.insertAdjacentHTML('afterend',`<div class="nm"><i>${n[0]}</i><div><small>NEXT MOVE</small><b>${n[1]}</b><p>${n[2]}</p></div><button onclick="${n[4]}">${n[3]}</button></div>`)};
+const _render8=render;render=function(){_render8();if(view!=='dash')return;const s=$('#main .hero')||$('#main .card.stat')||$('#sess');if(!s||$('.nm')||!AC.list.length)return;const n=nextMove();s.insertAdjacentHTML('afterend',`<div class="nm"><i>${n[0]}</i><div><small>NEXT MOVE</small><b>${n[1]}</b><p>${n[2]}</p></div><button onclick="${n[4]}">${n[3]}</button></div>`)};
 
 /*BATCH9*/
 // ===== BATCH 9: scrubbable equity curve =====
@@ -1363,13 +1363,14 @@ const _render14=render;render=function(){_render14();const h=document.querySelec
 let RV={i:0,L:[],sel:[],n:0};const MIST=['FOMO entry','Ignored my stop','Too big','Revenge trade','Exited early','No real setup','Good loss ✓'];
 function rvList(){return dashTrades().filter(t=>t.pnl<0&&!t.rv).sort((a,b)=>a.pnl-b.pnl).slice(0,10)}
 function rvOpen(){RV={i:0,L:rvList(),sel:[],n:0};if(!RV.L.length)return toast('Nothing to review. Nice discipline.');let e=$('#rv');if(e)e.remove();e=document.createElement('div');e.id='rv';document.body.appendChild(e);rvDraw()}
-function rvDraw(){const e=$('#rv');if(!e)return;const t=RV.L[RV.i];if(!t){e.remove();T.sort((a,b)=>b.dt.localeCompare(a.dt));LS('tj_t',T);try{confetti()}catch(x){}go('dash');return toast(`Reviewed ${RV.n} loss${RV.n===1?'':'es'} · that's how edges are built`)}
- e.innerHTML=`<div class="rvc"><div class="rvt"><a onclick="$('#rv').remove();vDash&&render()">✕</a><div class="rvd">${RV.L.map((_,i)=>`<i class="${i<RV.i?'d':i===RV.i?'c':''}"></i>`).join('')}</div><span>${RV.i+1}/${RV.L.length}</span></div>
+function rvClose(){const e=$('#rv');if(e)e.remove();if(RV.n>0){T.sort((a,b)=>b.dt.localeCompare(a.dt));LS('tj_t',T);try{flush()}catch(x){}}render()}
+function rvDraw(){const e=$('#rv');if(!e)return;const t=RV.L[RV.i];if(!t){e.remove();if(RV.n>0){T.sort((a,b)=>b.dt.localeCompare(a.dt));LS('tj_t',T);try{flush()}catch(x){}try{confetti()}catch(x){}}go('dash');return toast(RV.n?`Reviewed ${RV.n} loss${RV.n===1?'':'es'} · that's how edges are built`:'Skipped review for now')}
+ e.innerHTML=`<div class="rvc"><div class="rvt"><a onclick="rvClose()">✕</a><div class="rvd">${RV.L.map((_,i)=>`<i class="${i<RV.i?'d':i===RV.i?'c':''}"></i>`).join('')}</div><span>${RV.i+1}/${RV.L.length}</span></div>
  <div class="rvk"><small>${t.dt.slice(0,10)} ${t.dt.slice(11,16)}</small><h2>${esc(t.pair)} <span class="${t.dir==='short'?'loss':'win'}" style="font-size:16px">${t.dir==='short'?'▼ Short':'▲ Long'}</span></h2><div class="rvp loss">${money(t.pnl)}</div>${t.risk?`<small>${(t.pnl/t.risk).toFixed(2)}R · risked ${money(t.risk)}</small>`:''}${t.emo?`<small style="display:block;margin-top:4px">Felt: ${esc(t.emo)}</small>`:''}</div>
  <p class="rvq">What went wrong?</p><div class="qc" style="justify-content:center">${MIST.map(m=>`<span class="${RV.sel.includes(m)?'on':''}" onclick="rvTog('${m}')">${m}</span>`).join('')}</div>
  <input id="rv_t" placeholder="One-line lesson (optional)" value="${esc(t.learn||'')}"><div class="row" style="gap:10px;margin-top:12px"><button class="s" style="flex:1" onclick="rvNext(0)">Skip</button><button style="flex:2" onclick="rvNext(1)">${RV.i===RV.L.length-1?'Finish':'Save & next ›'}</button></div></div>`}
-function rvTog(m){RV.sel=RV.sel.includes(m)?RV.sel.filter(x=>x!==m):RV.sel.concat(m);const v=$('#rv_t')?$('#rv_t').value:'';rvDraw();$('#rv_t').value=v;$('.rvk').style.animation='none'}
-function rvNext(sv){const t=RV.L[RV.i];if(sv){const tx=($('#rv_t').value||'').trim(),pre=RV.sel.length?'['+RV.sel.join(', ')+'] ':'';t.learn=(pre+tx).trim()||t.learn||'';t.rv=1;RV.n++}RV.i++;RV.sel=[];rvDraw()}
+function rvTog(m){RV.sel=RV.sel.includes(m)?RV.sel.filter(x=>x!==m):RV.sel.concat(m);const v=$('#rv_t')?$('#rv_t').value:'';rvDraw();const inp=$('#rv_t');if(inp)inp.value=v;const rvk=$('.rvk');if(rvk)rvk.style.animation='none'}
+function rvNext(sv){const t=RV.L[RV.i];if(sv&&t){const inp=$('#rv_t'),tx=(inp?inp.value:'').trim(),body=RV.sel.length?tx.replace(/^\[[^\]]+\]\s*/,''):tx,pre=RV.sel.length?'['+RV.sel.join(', ')+'] ':'',nextLearn=(pre+body).trim()||t.learn||'',live=T.find(x=>x.id===t.id)||t;live.learn=nextLearn;live.rv=true;t.learn=nextLearn;t.rv=true;RV.n++;T.sort((a,b)=>b.dt.localeCompare(a.dt));LS('tj_t',T);try{flush()}catch(x){}}RV.i++;RV.sel=[];rvDraw()}
 const _render15=render;render=function(){_render15();if(view!=='dash'||$('#rvb'))return;const n=rvList().length,s=$('#main .strip');if(n&&s)s.insertAdjacentHTML('beforebegin',`<div class="rvb" id="rvb" onclick="rvOpen()"><i>🔍</i><div><b>Review ${n} loss${n>1?'es':''}</b><small>Turn your worst trades into your edge · 2 min</small></div><span>›</span></div>`)};
 function mistCard(){const M={},good={n:0,v:0};dashTrades().forEach(t=>{const m=String(t.learn||'').match(/^\[(.+?)\]/);if(!m||t.pnl==null)return;m[1].split(', ').forEach(k=>{if(k==='Good loss ✓'){good.n++;good.v+=t.pnl;return}const o=M[k]||(M[k]={n:0,v:0});o.n++;o.v+=t.pnl})});
  const L=Object.entries(M).filter(x=>x[1].v<0).sort((a,b)=>a[1].v-b[1].v);if(!L.length&&!good.n)return'';const mx=Math.abs(L[0]?L[0][1].v:1)||1;
@@ -1763,7 +1764,7 @@ bcss('b16','#brf{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
 let bRF=null;
 function bReflect(id){const t=T.find(x=>x.id===id);if(!t)return;const o=$('#brf');if(o)o.remove();bRF={id,sel:[]};const tg=Object.keys((S.tags&&S.tags.post)||{}).filter(n=>!/^Hit /.test(n));const e=document.createElement('div');e.id='brf';e.innerHTML=`<h3>Stopped out on ${esc(t.pair)}. What happened?</h3><p>Tag it while it\u2019s fresh. It takes 10 seconds and builds your edge data.</p><div>${tg.map(n=>`<button type="button" class="tag chip" style="background:${S.tags.post[n]}" data-n="${esc(n)}" onclick="this.classList.toggle('on')">${esc(n)}</button>`).join('')}</div><textarea id="brf_t" placeholder="One lesson from this trade (optional)"></textarea><div class="row" style="margin-top:12px;gap:8px"><button onclick="bReflectSave()">Save reflection</button><button class="s" onclick="bReflectClose()">Skip</button></div>`;document.body.appendChild(e)}
 function bReflectClose(){const e=$('#brf');if(e)e.remove();bRF=null}
-async function bReflectSave(){if(!bRF)return;const o=T.find(x=>x.id===bRF.id);if(!o)return bReflectClose();const sel=[...document.querySelectorAll('#brf .tag.on')].map(b=>b.dataset.n),txt=(($('#brf_t')||{}).value||'').trim(),post=[...new Set([...asArr(o.post),...sel])],t={...o,post,rv:1};if(txt)t.learn=o.learn?o.learn+'\n'+txt:txt;await saveTrade(t);bReflectClose();render();toast('Reflection saved')}
+async function bReflectSave(){if(!bRF)return;const o=T.find(x=>x.id===bRF.id);if(!o)return bReflectClose();const sel=[...document.querySelectorAll('#brf .tag.on')].map(b=>b.dataset.n),txt=(($('#brf_t')||{}).value||'').trim(),post=[...new Set([...asArr(o.post),...sel])],t={...o,post,rv:true};if(txt)t.learn=o.learn?o.learn+'\n'+txt:txt;await saveTrade(t);try{await flush()}catch(x){}bReflectClose();render();toast('Reflection saved')}
 {const _c=closeAt;closeAt=async function(id,k){await _c.apply(this,arguments);if(k==='sl')setTimeout(()=>{try{bReflect(id)}catch(e){}},700)}}
 /*B17 mobile bottom tab bar*/
 bcss('b17','#bbar{display:none}@media(max-width:720px){#bbar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;height:62px;padding:0 6px;border-radius:22px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 14px 40px -14px #000;align-items:center;justify-content:space-around}#bbar button{flex:1;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600;padding:6px 0;margin:0;box-shadow:none}#bbar button.on{color:var(--text)}#bbar button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#bbar button.plus{flex:0 0 auto;width:54px;height:54px;margin-top:-26px;border-radius:50%;background:var(--primary);color:var(--bg);box-shadow:0 10px 26px -6px var(--primary)}#bbar button.plus svg{width:26px;height:26px;stroke-width:2.4}main{padding-bottom:110px!important}}');
@@ -1847,8 +1848,8 @@ function packDash(){
         full(byId('djn'));
         full(find('.row',e=>!!e.querySelector('h2')));
         full(byId('ezb'));
-        full(find('.nm'));
         full(find('.hero')||find('.card.stat'));
+        full(find('.nm'));
         full(byId('obx'));
         full(byId('wrb'));
         full(byId('rvb'));
@@ -5866,6 +5867,7 @@ function normalizeTradeDoc(t, uid) {
     res,
     why: strClamp(t.why || '', 10000),
     learn: strClamp(t.learn || '', 10000),
+    rv: Boolean(t.rv || String(t.learn || '').trim()),
     setup: setupList,
     post: postList,
     emo: strClamp(t.emo || '', 80),
@@ -6956,6 +6958,24 @@ const ezCloud = (() => {
     });
   }
 
+  function flushPendingOnHide() {
+    if (!activeUid || !readyForWrites) return;
+    const uid = activeUid;
+    const hadTrades = Boolean(timers.trades);
+    const hadNotes = Boolean(timers.notes);
+    const hadBuckets = ['workspace', 'settings', 'background', 'extras'].some((k) => Boolean(timers[k]));
+    if (!hadTrades && !hadNotes && !hadBuckets) return;
+    clearTimers();
+    if (hadTrades) void enqueueWrite(() => syncTradesNow(uid)).catch(() => undefined);
+    if (hadNotes) void enqueueWrite(() => syncNotesNow(uid)).catch(() => undefined);
+    if (hadBuckets) void enqueueWrite(() => syncAllBucketsBatched(uid)).catch(() => undefined);
+  }
+
+  window.addEventListener('pagehide', flushPendingOnHide);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushPendingOnHide();
+  });
+
   return {
     startForUser(user) {
       if (!user || !user.uid || !user.emailVerified) {
@@ -6975,7 +6995,7 @@ const ezCloud = (() => {
     onMemSet(k) {
       if (!activeUid || !readyForWrites) return;
       if (k === 'tj_t') {
-        sched('trades', syncTradesNow, 300);
+        sched('trades', syncTradesNow, 120);
       } else if (k === 'tj_n') {
         sched('notes', syncNotesNow, 650);
       } else {

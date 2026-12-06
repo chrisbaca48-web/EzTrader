@@ -52,7 +52,7 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'uid', 'id', 'dt', 'pair', 'dir', 'entry', 'sl', 'tp', 'exit', 'lot',
-          'res', 'why', 'learn', 'setup', 'post', 'emo', 'grade', 'rate',
+          'res', 'why', 'learn', 'rv', 'setup', 'post', 'emo', 'grade', 'rate',
           'pnl', 'rr', 'r', 'risk', 'acct', 'strat', 'stratName', 'plan', 'imgs',
           'createdAt', 'updatedAt'
         ])
@@ -72,6 +72,7 @@ service cloud.firestore {
         && data.res is string && data.res.size() <= 16 && data.res in ['open', 'win', 'loss', 'breakeven']
         && data.why is string && data.why.size() <= 10000
         && data.learn is string && data.learn.size() <= 10000
+        && (!('rv' in data) || data.rv is bool)
         && data.setup is list && data.setup.size() <= 30 && (data.setup.size() == 0 || (data.setup[0] is string && data.setup[0].size() <= 80))
         && data.post is list && data.post.size() <= 30 && (data.post.size() == 0 || (data.post[0] is string && data.post[0].size() <= 80))
         && data.emo is string && data.emo.size() <= 80
@@ -154,7 +155,7 @@ service cloud.firestore {
           && incoming().updatedAt == request.time
           && incoming().diff(existing()).affectedKeys().hasOnly([
             'dt', 'pair', 'dir', 'entry', 'sl', 'tp', 'exit', 'lot',
-            'res', 'why', 'learn', 'setup', 'post', 'emo', 'grade', 'rate',
+            'res', 'why', 'learn', 'rv', 'setup', 'post', 'emo', 'grade', 'rate',
             'pnl', 'rr', 'r', 'risk', 'acct', 'strat', 'stratName', 'plan', 'imgs',
             'updatedAt'
           ]);

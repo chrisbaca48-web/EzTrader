@@ -109,6 +109,10 @@
           "description": "Post-trade review notes.",
           "maxLength": 10000
         },
+        "rv": {
+          "type": "boolean",
+          "description": "Whether the trade has received a post-trade review."
+        },
         "setup": {
           "type": "array",
           "description": "Setup tag names applied to the trade."
