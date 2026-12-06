@@ -95,7 +95,7 @@
         },
         "res": {
           "type": "string",
-          "enum": ["open", "win", "loss", "breakeven"],
+          "enum": ["open", "idea", "win", "loss", "breakeven"],
           "description": "Trade outcome status.",
           "maxLength": 16
         },

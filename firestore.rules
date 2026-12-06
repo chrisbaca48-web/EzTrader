@@ -69,7 +69,7 @@ service cloud.firestore {
         && (data.tp == null || data.tp is number)
         && (data.exit == null || data.exit is number)
         && (data.lot == null || data.lot is number)
-        && data.res is string && data.res.size() <= 16 && data.res in ['open', 'win', 'loss', 'breakeven']
+        && data.res is string && data.res.size() <= 16 && data.res in ['open', 'idea', 'win', 'loss', 'breakeven']
         && data.why is string && data.why.size() <= 10000
         && data.learn is string && data.learn.size() <= 10000
         && (!('rv' in data) || data.rv is bool)
