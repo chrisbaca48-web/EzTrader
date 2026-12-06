@@ -765,8 +765,10 @@ window.__ezApplyCloudSnapshot=function(snap,opts){
 };
 window.__ezAuthWait=window.__ezAuthWait||new Promise(function(res){window.__ezAuthResolve=res});
 async function boot(){
- const ld=document.getElementById('ld')||document.createElement('div');ld.id='ld';ld.style.cssText='position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--muted)';ld.innerHTML='<div class="ldw"><span class="ldr" style="position:relative;width:68px;height:68px;box-sizing:border-box;display:block"><span class="logo" style="position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px"></span></span><b>EzTrader</b><small>Loading your journal…</small></div>';document.body.appendChild(ld);
+ const ld=document.getElementById('ld')||document.createElement('div');ld.id='ld';ld.style.cssText='position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--muted)';
  const stay=(()=>{try{return localStorage.getItem('ez_stay_logged_in')==='1'}catch(e){return false}})();
+ ld.innerHTML='<div class="ldw"><span class="ldr" style="position:relative;width:68px;height:68px;box-sizing:border-box;display:block"><span class="logo" style="position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px"></span></span><b>EzTrader</b><small>'+(stay?'Signing you back in…':'Loading your journal…')+'</small></div>';document.body.appendChild(ld);
+ window.__ezSetBootMsg=function(msg){try{const sm=document.querySelector('#ld small');if(sm&&msg)sm.textContent=msg}catch(e){}};
  if(!stay)migrateLegacyToScope('guest');
  try{const m=JSON.parse(localStorage.getItem(ezMemKey(ACTIVE_SCOPE))||'null');if(m)Object.assign(MEM,m)}catch(e){}setSv(false,'Saved on this device only');setTimeout(()=>{try{if(LS('tj_devnote')||stay||window.__ezAuthUser)return;LS('tj_devnote',1)}catch(e){}toast('Your data saves on this device only. Use Export backup to keep a copy.')},600)
  __ezSuppressCloud=true;
@@ -779,7 +781,7 @@ async function boot(){
   await new Promise(res=>{let t,d=0;const fin=()=>{if(d)return;d=1;mo.disconnect();res()},arm=()=>{clearTimeout(t);t=setTimeout(fin,200)},mo=new MutationObserver(arm);mo.observe(document.body,{childList:true,characterData:true,subtree:true});setTimeout(fin,2200);arm()});
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
  }catch(e){}finally{__ezSuppressCloud=false}
- try{await Promise.race([window.__ezAuthWait,new Promise(r=>setTimeout(r,3000))])}catch(e){}
+ try{await Promise.race([window.__ezAuthWait,new Promise(r=>setTimeout(r,stay?9000:3000))])}catch(e){}
  try{window.maybeLanding&&maybeLanding()}catch(e){}
  document.documentElement.classList.remove('booting');ld.style.transition='opacity .25s';ld.style.opacity='0';ld.style.pointerEvents='none';setTimeout(()=>ld.remove(),300)}
 async function saveFile(name,data,okMsg){
@@ -1373,11 +1375,6 @@ function mistCard(){const M={},good={n:0,v:0};dashTrades().forEach(t=>{const m=S
  const L=Object.entries(M).filter(x=>x[1].v<0).sort((a,b)=>a[1].v-b[1].v);if(!L.length&&!good.n)return'';const mx=Math.abs(L[0]?L[0][1].v:1)||1;
  return`<div class="card"><h3>What your mistakes cost you</h3>${L.map(([k,o])=>`<div style="margin-bottom:12px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="font-size:14px">${esc(k)}</b><span class="loss" style="font-weight:700">${money(o.v)} <small style="color:var(--muted);font-weight:400">· ${o.n} trade${o.n>1?'s':''}</small></span></div><div style="height:6px;border-radius:9px;background:var(--line);margin-top:5px;overflow:hidden"><div style="height:100%;width:${Math.abs(o.v)/mx*100}%;background:var(--loss)"></div></div></div>`).join('')}
  ${L[0]?`<p style="margin:4px 0 0;font-size:13px;color:var(--muted)">Your biggest leak is <b style="color:var(--text)">${esc(L[0][0])}</b>. Fixing that one habit alone is worth about <b class="win">${money(-L[0][1].v)}</b>.</p>`:''}${good.n?`<p style="margin:8px 0 0;font-size:13px;color:var(--muted)">✓ ${good.n} good loss${good.n>1?'es':''} where you followed your plan (${money(good.v)}). Those are the cost of doing business.</p>`:''}</div>`}
-function railHTML(){const cur=DA==='all'?'all':(AC.list.find(x=>x.id===(DA||AC.active))||AC.list[0]).id,HC={ok:'var(--win)',warn:'#f59e0b',bad:'var(--loss)'};let tot=0,tp=0;
- const tiles=AC.list.map(a=>{const s=acctRows(a);tot+=s.bal;tp+=s.tp;const tg=+(a.rules||{}).target>0?Math.min(1,Math.max(0,s.pnl/(a.start*a.rules.target/100))):null;
-  return`<div class="rt ${cur===a.id?'on':''}" onclick="DA='${a.id}';vDash()"><div class="rn"><i style="background:${s.rows.length?HC[s.ov]:'var(--muted)'}"></i>${esc(a.name)}</div><b>${money(s.bal)}</b><span class="${cls(s.tp)}">${s.tp>=0?'+':''}${money(s.tp)} today</span>${tg!=null?`<div class="rg"><div style="width:${tg*100}%"></div></div>`:''}</div>`}).join('');
- return`<div class="rail"><div class="rt ${cur==='all'?'on':''}" onclick="DA='all';vDash()"><div class="rn">◎ All accounts</div><b>${money(tot)}</b><span class="${cls(tp)}">${tp>=0?'+':''}${money(tp)} today</span></div>${tiles}<div class="rt add" onclick="go('acct')">＋<span>Add account</span></div></div>`}
-const _render17=render;render=function(){_render17();if(view!=='dash'||AC.list.length<2||$('#rail'))return;const h=$('#main .hero')||$('#main .card.stat');if(!h)return;h.insertAdjacentHTML('beforebegin',railHTML().replace('class="rail"','class="rail" id="rail"'))};
 function ddRoomOf(a){const r=a.rules||{},dd=+r.dd>0?a.start*r.dd/100:0;if(!dd)return null;let e=a.start,pk=a.start;T.filter(t=>t.pnl!=null&&acctId(t)===a.id).sort((x,y)=>x.dt.localeCompare(y.dt)).forEach(t=>{e+=t.pnl;pk=Math.max(pk,e)});return e-(r.ddType==='trail'?pk-dd:a.start-dd)}
 function gateOpen(){const a=AC.list.find(x=>x.id===(DA&&DA!=='all'?DA:AC.active))||AC.list[0];if(!a)return go('acct');let e=$('#gt');if(e)e.remove();e=document.createElement('div');e.id='gt';e.dataset.a=a.id;
  e.innerHTML=`<div class="qb" onclick="$('#gt').remove()"></div><div class="qp"><div class="qh"><b>Can I take this trade?</b><a onclick="$('#gt').remove()">Close</a></div><p style="color:var(--muted);font-size:13px;margin:0 0 10px">${esc(a.name)} · enter the dollars you will risk if your stop is hit.</p><input id="gt_r" type="number" inputmode="decimal" step="any" placeholder="Risk $ (e.g. 250)" oninput="gateChk()"><div id="gt_o"></div></div>`;document.body.appendChild(e);e.style.cssText='position:fixed;inset:0;z-index:46';setTimeout(()=>{const f=$('#gt_r');f&&f.focus()},250);gateChk()}
@@ -1849,7 +1846,6 @@ function packDash(){
         full(byId('djs'));
         full(byId('djn'));
         full(find('.row',e=>!!e.querySelector('h2')));
-        full(byId('rail'));
         full(byId('ezb'));
         full(find('.nm'));
         full(find('.hero')||find('.card.stat'));
@@ -2068,7 +2064,7 @@ const UI_GROUPS=[
 ['Cards & effects',[['cs','Card style','sel',[['default','Default'],['flat','Flat (no border)'],['outlined','Outlined'],['elevated','Elevated'],['glass','Glass']]],['sh','Shadow strength','rng',0,100,5,'%'],['co','Card opacity','rng',30,100,5,'%'],['bl','Glass blur','rng',0,30,1,'px'],['bd','Border visibility','rng',4,45,1,'%'],['mu','Muted text brightness','rng',30,90,1,'%'],['hv','Hover lift on cards','tog'],['an','Animations','tog'],['pt','Page transitions','tog'],['hc','High contrast mode','tog']]],
 ['Borders, muted text & palette',[['lc','Border color','col'],['mc','Muted text color','col'],['pal','Profit / loss palette','sel',[['theme','From my theme'],['cb1','Blue / orange (colorblind safe)'],['cb2','Teal / magenta'],['mono','Monochrome']]],['sb','Scrollbars','sel',[['thin','Thin'],['auto','Standard'],['none','Hidden']]]]],
 ];
-const UI_HIDE=[['sess','Market session strip','#sess'],['rp','Risk pill (top right)','#rp'],['eye','Privacy eye button','#eye'],['sv','Save status badge','#sv'],['flame','Streak flame (sidebar)','.bflame'],['hero','Account hero card','.hero'],['pbar','Pinned status bar','#pbar'],['djn','Dashboard section chips','#djn'],['nm','Next move card','.nm'],['wrb','Weekly Wrapped button','#wrb'],['tgr','Profit target ring','#tgr'],['rvb','Review losses banner','#rvb'],['strip','Stat strip','.strip'],['rail','Account rail','#rail'],['shr','Share my week button','#shr'],['rit','Mindset check-in','#rit'],['ob','Setup checklist','.ob'],['bgoal','Monthly goal','.bgoal'],['brief','Daily brief','.bbrief'],['wk','Week in review',/^\s*Week in review/i],['lb','Instrument leaderboard','.blb'],['ach','Achievements',/^\s*Achievements/i],['disc','Discipline score',/DISCIPLINE/],['pass','Challenge pass odds',/^\s*Challenge pass odds/i],['edge','Edge finder',/Edge finder/i],['mist','Mistake costs',/What your mistakes cost/i],['when','Best / worst times',/When you make/i],['eq','Equity curve',/^\s*Equity curve/i],['cal','Monthly calendar',/^\s*(January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d/],['heat','12-month heatmap',/Last 12 months/i],['bar','Mobile bottom bar','#bbar,#tb']];
+const UI_HIDE=[['sess','Market session strip','#sess'],['rp','Risk pill (top right)','#rp'],['eye','Privacy eye button','#eye'],['sv','Save status badge','#sv'],['flame','Streak flame (sidebar)','.bflame'],['hero','Account hero card','.hero'],['pbar','Pinned status bar','#pbar'],['djn','Dashboard section chips','#djn'],['nm','Next move card','.nm'],['wrb','Weekly Wrapped button','#wrb'],['tgr','Profit target ring','#tgr'],['rvb','Review losses banner','#rvb'],['strip','Stat strip','.strip'],['shr','Share my week button','#shr'],['rit','Mindset check-in','#rit'],['ob','Setup checklist','.ob'],['bgoal','Monthly goal','.bgoal'],['brief','Daily brief','.bbrief'],['wk','Week in review',/^\s*Week in review/i],['lb','Instrument leaderboard','.blb'],['ach','Achievements',/^\s*Achievements/i],['disc','Discipline score',/DISCIPLINE/],['pass','Challenge pass odds',/^\s*Challenge pass odds/i],['edge','Edge finder',/Edge finder/i],['mist','Mistake costs',/What your mistakes cost/i],['when','Best / worst times',/When you make/i],['eq','Equity curve',/^\s*Equity curve/i],['cal','Monthly calendar',/^\s*(January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d/],['heat','12-month heatmap',/Last 12 months/i],['bar','Mobile bottom bar','#bbar,#tb']];
 const uiv=()=>({...UID,...(S.ui||{}),hide:{...((S.ui||{}).hide||{})}});
 let UIFONTS='';
 function applyUI(){const u=uiv(),F=k=>UI_FONTS[k]||UI_FONTS.default,need=[u.fb,u.fh,u.fn].map(k=>F(k)[2]).filter(Boolean),fam=[...new Set(need)].join('&family=');
@@ -4508,6 +4504,114 @@ function ensureAuthStyles() {
       opacity: 0.65;
       cursor: not-allowed;
     }
+    #ez-sync-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 270;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      --primary: #3b82f6;
+      --bg: #0f1115;
+      --card: #181b22;
+      --text: #e6e8ee;
+      --muted: color-mix(in srgb, #e6e8ee 56%, #0f1115);
+      --line: color-mix(in srgb, #e6e8ee 12%, #0f1115);
+      color-scheme: dark;
+      font-family: 'Plus Jakarta Sans', 'DM Sans', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(880px 440px at 50% -8%, color-mix(in srgb, var(--primary) 13%, transparent), transparent 70%),
+        var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    #ez-sync-screen.on {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #ez-sync-screen[hidden] {
+      display: none !important;
+    }
+    body.sync-open {
+      overflow: hidden;
+    }
+    body.sync-open #bbar,
+    body.sync-open #sv,
+    body.sync-open #scta,
+    body.sync-open #ezi,
+    body.sync-open #ezr,
+    body.sync-open #ezg,
+    body.sync-open #ncb,
+    body.sync-open #eye,
+    body.sync-open #rp,
+    body.sync-open #qs {
+      display: none !important;
+    }
+    .ez-sync-box {
+      display: grid;
+      justify-items: center;
+      text-align: center;
+      gap: 10px;
+      max-width: 340px;
+      width: 100%;
+    }
+    .ez-sync-ring {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .ez-sync-ring::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      box-sizing: border-box;
+      border: 3px solid var(--line);
+      border-top-color: var(--primary);
+      animation: ezsyncspin 0.8s linear infinite;
+    }
+    .ez-sync-ring .logo {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 34px;
+      height: 34px;
+      margin: -17px 0 0 -17px;
+    }
+    @keyframes ezsyncspin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .ez-sync-box b {
+      font: 700 19px/1.2 'Plus Jakarta Sans', 'DM Sans', system-ui, -apple-system, sans-serif;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .ez-sync-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      min-height: 20px;
+    }
+    .ez-sync-email {
+      margin-top: 2px;
+      font-size: 12px;
+      color: color-mix(in srgb, var(--muted) 80%, var(--text));
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ez-sync-email:empty {
+      display: none;
+    }
     .ez-nav-logout-sep {
       height: 1px;
       background: var(--line);
@@ -4812,18 +4916,12 @@ function buildAuthModal() {
       if (stayLoggedIn) {
         await setPersistence(auth, browserLocalPersistence).catch(() => undefined);
       }
-      setStayLoggedInPref(stayLoggedIn);
-      pendingVerificationUser = null;
-      pendingVerificationEmail = '';
-      pendingVerificationStayLoggedIn = false;
-      stopResendCooldown();
-      currentUser = refreshedUser;
-      window.__ezAuthUser = refreshedUser;
-      exitDemoIfActive();
-      window.ezSwitchUserStorage?.(refreshedUser.uid);
-      void ezCloud.startForUser(refreshedUser);
       passInput.value = '';
-      onAuthSuccess();
+      isAuthFlowRunning = false;
+      await completeSignInWithSync(refreshedUser, {
+        stayLoggedIn,
+        email: refreshedUser.email || pendingVerificationEmail,
+      });
     } catch (error) {
       const code = (error && error.code) || '';
       if (code === 'auth/network-request-failed') {
@@ -4928,18 +5026,12 @@ function buildAuthModal() {
         return;
       }
 
-      pendingVerificationUser = null;
-      pendingVerificationStayLoggedIn = false;
-      stopResendCooldown();
-      setStayLoggedInPref(stayLoggedIn);
-      currentUser = signedInUser;
-      window.__ezAuthUser = signedInUser;
-      exitDemoIfActive();
-      window.ezSwitchUserStorage?.(signedInUser.uid);
-      void ezCloud.startForUser(signedInUser);
       passInput.value = '';
       isAuthFlowRunning = false;
-      onAuthSuccess();
+      await completeSignInWithSync(signedInUser, {
+        stayLoggedIn,
+        email: signedInUser.email || '',
+      });
     } catch (error) {
       isAuthFlowRunning = false;
       const code = (error && error.code) || '';
@@ -5024,18 +5116,12 @@ function buildAuthModal() {
           await signedInUser.getIdToken(true).catch(() => undefined);
         }
 
-        pendingVerificationUser = null;
-        pendingVerificationStayLoggedIn = false;
-        stopResendCooldown();
-        setStayLoggedInPref(stayLoggedIn);
-        currentUser = signedInUser;
-        window.__ezAuthUser = signedInUser;
-        exitDemoIfActive();
-        window.ezSwitchUserStorage?.(signedInUser.uid);
-        void ezCloud.startForUser(signedInUser);
         passInput.value = '';
         isAuthFlowRunning = false;
-        onAuthSuccess();
+        await completeSignInWithSync(signedInUser, {
+          stayLoggedIn,
+          email: signedInUser.email || email,
+        });
       } else {
         setStayLoggedInPref(false);
         await setPersistence(auth, inMemoryPersistence);
@@ -5376,6 +5462,99 @@ function closeAuth() {
   lockBackgroundForAuth(false);
 }
 
+function buildSyncScreen() {
+  let screen = document.getElementById('ez-sync-screen');
+  if (screen) return screen;
+  ensureAuthStyles();
+
+  screen = document.createElement('div');
+  screen.id = 'ez-sync-screen';
+  screen.hidden = true;
+  screen.setAttribute('role', 'status');
+  screen.setAttribute('aria-live', 'polite');
+
+  const box = document.createElement('div');
+  box.className = 'ez-sync-box';
+
+  const ring = document.createElement('span');
+  ring.className = 'ez-sync-ring';
+  ring.setAttribute('aria-hidden', 'true');
+  const logo = document.createElement('span');
+  logo.className = 'logo';
+  ring.appendChild(logo);
+
+  const heading = document.createElement('b');
+  heading.id = 'ez-sync-title';
+  heading.textContent = 'Signing you in';
+
+  const sub = document.createElement('div');
+  sub.id = 'ez-sync-sub';
+  sub.className = 'ez-sync-sub';
+  sub.textContent = 'Syncing your cloud data…';
+
+  const emailEl = document.createElement('div');
+  emailEl.id = 'ez-sync-email';
+  emailEl.className = 'ez-sync-email';
+
+  box.append(ring, heading, sub, emailEl);
+  screen.appendChild(box);
+  document.body.appendChild(screen);
+  return screen;
+}
+
+let syncHideTimer = 0;
+
+function showSyncScreen(email = '', sub = 'Syncing your cloud data…', title = 'Signing you in') {
+  if (syncHideTimer) {
+    clearTimeout(syncHideTimer);
+    syncHideTimer = 0;
+  }
+  const screen = buildSyncScreen();
+  const titleEl = document.getElementById('ez-sync-title');
+  const subEl = document.getElementById('ez-sync-sub');
+  const emailEl = document.getElementById('ez-sync-email');
+  if (titleEl) titleEl.textContent = title;
+  if (subEl) subEl.textContent = sub;
+  if (emailEl) emailEl.textContent = email || '';
+
+  screen.hidden = false;
+  document.body.classList.add('sync-open');
+  document.getElementById('app')?.setAttribute('inert', '');
+  document.getElementById('lp')?.setAttribute('inert', '');
+  requestAnimationFrame(() => {
+    screen.classList.add('on');
+  });
+}
+
+function updateSyncScreen(sub) {
+  if (!sub) return;
+  const subEl = document.getElementById('ez-sync-sub');
+  const screen = document.getElementById('ez-sync-screen');
+  if (subEl && screen && !screen.hidden) {
+    subEl.textContent = sub;
+  }
+  window.__ezSetBootMsg?.(sub);
+}
+
+function hideSyncScreen() {
+  const screen = document.getElementById('ez-sync-screen');
+  document.body.classList.remove('sync-open');
+  const lpEl = document.getElementById('lp');
+  if (!document.body.classList.contains('auth-open')) {
+    if (!lpEl || lpEl.hidden) {
+      document.getElementById('app')?.removeAttribute('inert');
+    }
+    lpEl?.removeAttribute('inert');
+  }
+  if (!screen || screen.hidden) return;
+  screen.classList.remove('on');
+  if (syncHideTimer) clearTimeout(syncHideTimer);
+  syncHideTimer = setTimeout(() => {
+    syncHideTimer = 0;
+    screen.hidden = true;
+  }, 240);
+}
+
 function exitDemoIfActive() {
   try {
     window.ezExitDemo?.();
@@ -5390,6 +5569,38 @@ function onAuthSuccess() {
   exitDemoIfActive();
   window.go?.('dash');
   syncLogoutButton();
+}
+
+async function completeSignInWithSync(signedInUser, { stayLoggedIn = false, email = '' } = {}) {
+  const userEmail = signedInUser?.email || email || '';
+  showSyncScreen(userEmail, 'Signing you in…', 'Signing you in');
+  try {
+    pendingVerificationUser = null;
+    pendingVerificationEmail = '';
+    pendingVerificationStayLoggedIn = false;
+    stopResendCooldown();
+    setStayLoggedInPref(stayLoggedIn);
+    currentUser = signedInUser;
+    window.__ezAuthUser = signedInUser;
+
+    closeAuth();
+    window.ezLanding?.close();
+    exitDemoIfActive();
+    window.ezSwitchUserStorage?.(signedInUser.uid);
+    syncLogoutButton();
+
+    updateSyncScreen('Syncing your cloud data…');
+    await Promise.race([
+      ezCloud.startForUser(signedInUser),
+      new Promise((resolve) => setTimeout(resolve, 12000)),
+    ]);
+
+    window.go?.('dash');
+    syncLogoutButton();
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  } finally {
+    hideSyncScreen();
+  }
 }
 
 let isSyncingNav = false;
@@ -6316,6 +6527,7 @@ const ezCloud = (() => {
     activeUid = uid;
     activeEmail = user.email || '';
     setStatus(true, 'Loading cloud data…');
+    updateSyncScreen('Loading your account…');
 
     try {
       const tokenRes = await user.getIdTokenResult().catch(() => null);
@@ -6328,6 +6540,7 @@ const ezCloud = (() => {
       await ensureUserProfile(user);
       if (myToken !== startToken || activeUid !== uid) return;
 
+      updateSyncScreen('Syncing your trades, notes & settings…');
       const tradesPath = `users/${uid}/trades`;
       const notesPath = `users/${uid}/notes`;
       const statePath = `users/${uid}/state`;
@@ -6389,6 +6602,7 @@ const ezCloud = (() => {
       const hasLocalData = hasMeaningfulLocalData(localSnap);
 
       readyForWrites = true;
+      updateSyncScreen('Updating your workspace…');
 
       if (!hasCloudData && hasLocalData) {
         // First time cloud setup with existing local data: push local to Firestore
@@ -6662,32 +6876,54 @@ function initFirebaseAuth() {
       return;
     }
 
+    const prevUid = currentUser?.uid || null;
     currentUser = user;
     window.__ezAuthUser = user;
     window.ezSwitchUserStorage?.(user ? user.uid : null);
-    if (user) {
-      await ezCloud.startForUser(user);
-    } else {
-      ezCloud.teardown();
-    }
-    window.__ezAuthReady = true;
-    window.__ezAuthResolve?.(user);
 
-    syncLogoutButton();
+    let showedOverlay = false;
+    try {
+      if (user) {
+        const bootLoaderActive = Boolean(document.getElementById('ld'));
+        if (!bootLoaderActive && prevUid !== user.uid) {
+          showedOverlay = true;
+          showSyncScreen(user.email || '', 'Syncing your cloud data…', 'Signing you back in');
+        } else if (bootLoaderActive) {
+          updateSyncScreen('Syncing your cloud data…');
+        }
+        await Promise.race([
+          ezCloud.startForUser(user),
+          new Promise((resolve) => setTimeout(resolve, 12000)),
+        ]);
+      } else {
+        ezCloud.teardown();
+      }
+      window.__ezAuthReady = true;
+      window.__ezAuthResolve?.(user);
 
-    if (user) {
-      const authOpen = document.body.classList.contains('auth-open');
-      if (authOpen || !firstCheck || stayLoggedIn) {
-        closeAuth();
-        window.ezLanding?.close();
-        exitDemoIfActive();
-        if (authOpen || !firstCheck) {
-          window.go?.('dash');
+      syncLogoutButton();
+
+      if (user) {
+        const authOpen = document.body.classList.contains('auth-open');
+        if (authOpen || !firstCheck || stayLoggedIn) {
+          closeAuth();
+          window.ezLanding?.close();
+          exitDemoIfActive();
+          if (authOpen || !firstCheck || showedOverlay) {
+            window.go?.('dash');
+          }
         }
       }
-    }
 
-    firstCheck = false;
+      if (showedOverlay) {
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }
+    } finally {
+      if (showedOverlay) {
+        hideSyncScreen();
+      }
+      firstCheck = false;
+    }
   });
 }
 
